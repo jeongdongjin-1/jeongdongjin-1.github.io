@@ -1,10 +1,13 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scene 1 | 당직 근무표</title><style>
-*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#152b40;font:16px system-ui}header{background:#182e48;color:white;padding:32px max(20px,calc((100% - 1060px)/2))}h1{margin:0}main{max-width:1100px;margin:auto;padding:20px}nav{display:flex;gap:8px;flex-wrap:wrap}button,select{font:inherit;padding:8px 12px;border:1px solid #94a8bb;border-radius:7px;background:white;color:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#182e48;color:white}.scroll{overflow:auto}.calendar{min-width:550px;display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:#ccd9e2}.calendar>*{padding:9px;background:#fff}.calendar strong{background:#dde8ef}.day{min-height:80px}.day b,.day span{display:block}.day span{font-size:14px}.day b{color:#8b3e24}table{width:100%;min-width:500px;border-collapse:collapse;background:white}th,td{text-align:left;padding:8px;border-bottom:1px solid #d6dfe7}th{background:#dde8ef}label{display:inline-block;margin:0 12px 12px 0}small{display:block;margin-top:8px}.swap{color:#8b3e24;font-weight:600;line-height:1.45}.day span+span{margin-top:5px}details{margin-top:5px;font-size:14px}summary{cursor:pointer}details p{margin:5px 0;color:#324b60}</style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#152b40;font:16px system-ui}header{background:#182e48;color:white;padding:32px max(20px,calc((100% - 1060px)/2))}h1{margin:0}main{max-width:1100px;margin:auto;padding:20px}nav{display:flex;gap:8px;flex-wrap:wrap}button,select{font:inherit;padding:8px 12px;border:1px solid #94a8bb;border-radius:7px;background:white;color:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#182e48;color:white}.scroll{overflow:auto}.calendar{min-width:550px;display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:#ccd9e2}.calendar>*{padding:9px;background:#fff}.calendar strong{background:#dde8ef}.day{min-height:80px}.day b,.day span{display:block}.day span{font-size:14px}.day b{color:#8b3e24}table{width:100%;min-width:500px;border-collapse:collapse;background:white}th,td{text-align:left;padding:8px;border-bottom:1px solid #d6dfe7}th{background:#dde8ef}label{display:inline-block;margin:0 12px 12px 0}small{display:block;margin-top:8px}.swap{color:#8b3e24;font-weight:600;line-height:1.45}.day span+span{margin-top:5px}details{margin-top:5px;font-size:14px}summary{cursor:pointer}details p{margin:5px 0;color:#324b60}
+.weekday{--day-bg:#e7efff;--day-ink:#244c86;--day-line:#5a82c1}.friday{--day-bg:#dff3ea;--day-ink:#155840;--day-line:#39856b}.weekend{--day-bg:#ffe9df;--day-ink:#8a3b24;--day-line:#bd6b50}.calendar strong[class],.calendar .day[class] b,.scroll th[class]{background:var(--day-bg);color:var(--day-ink)}.calendar strong[class],.scroll th[class]{border-bottom:3px solid var(--day-line)}.calendar .day[class] b{border-radius:5px;padding:2px 6px;margin-bottom:5px}.scroll td[class]{background:var(--day-bg)}
+</style>
 <header><h1>당직 근무표</h1><small>2026년 11–12월 · 사진 속 가명 · 예시 배정 및 교대</small></header><main><nav><button data-view="11">11월</button><button data-view="12">12월</button><button data-view="order">당직 근무 순서</button><button data-view="analysis">순서 분석</button></nav><section id="content"></section></main>
 <script>
 const names=[['최종민','김진','김다빈','최예림','이채원','이주형','박은아','정종혁','신성우','박민재','조진수','박현','손기영','기재도','김광식','이지영','김세창','홍순규','임결'],['김동석','최주희','배성빈','봉지연','조성현','박현빈','윤민식','이태영','진우석','김용욱','김아영','조종범','안병길','한상원','김성배','김경민','류신','강승완']];
 const days=['일','월','화','수','목','금','토'];
+const dayColors=['weekend','weekday','weekday','weekday','weekday','friday','weekend'];
 const orderLists=[
  ['최종민 김진 김다빈 최예림 이채원 이주형 박은아 정종혁 신성우 박동혁 조진수 박현 손기영 박민재 기재도 김광식 이지영 김세창 홍순규 임결',
   '이지영 김세창 홍순규 박동혁 임결 최종민 이채원 김다빈 최예림 김진 이주형 박은아 신성우 정종혁 조진수 박현 손기영 박민재 기재도 김광식',
@@ -17,7 +20,7 @@ let orderRole=0;
 function showOrder(){
  const columns=orderLists[orderRole];
  const rows=Array.from({length:Math.max(...columns.map(column=>column.length))},(_,i)=>[i+1,...columns.map(column=>column[i]||'—')]);
- content.innerHTML='<h2>당직 근무 순서표</h2><p>사진의 위에서 아래 순서입니다. 당직사령과 당직부관을 선택해 평일·금요일·토요일 순번을 비교할 수 있습니다.</p><label>직책 <select id="orderRole"><option value="0">당직사령</option><option value="1">당직부관</option></select></label>'+table(['순번','평일','금요일','토요일'],rows)+'<p>성명은 사진 속 가명입니다. 판독이 불확실한 성명은 원본을 확인하세요.</p>';
+ content.innerHTML='<h2>당직 근무 순서표</h2><p>사진의 위에서 아래 순서입니다. 당직사령과 당직부관을 선택해 평일·금요일·토요일 순번을 비교할 수 있습니다.</p><label>직책 <select id="orderRole"><option value="0">당직사령</option><option value="1">당직부관</option></select></label>'+table(['순번','평일','금요일','토요일'],rows,['','weekday','friday','weekend'])+'<p>성명은 사진 속 가명입니다. 판독이 불확실한 성명은 원본을 확인하세요.</p>';
  const select=document.getElementById('orderRole');select.value=orderRole;select.onchange=()=>{orderRole=+select.value;showOrder();document.getElementById('orderRole').focus()};
 }
 const rotationType=(m,d,w)=>w===0||(m===12&&d===25)?-1:w===5?1:w===6?2:0;
@@ -70,10 +73,10 @@ function assignment(x,n,r){
  return '<details><summary class="swap">'+chain.join(' → ')+' · 확정</summary><p>최초 '+chain[0]+'<br>최종 '+n+'<br>유형 '+x.changeIds[r].join(' → ')+'<br>교대 사유 '+x.reasons[r].join(' → ')+'</p></details>';
 }
 const content=document.getElementById('content');let view='11', period='all', role=0;
-function table(labels,rows){return '<div class="scroll"><table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+function table(labels,rows,colors=[]){return '<div class="scroll"><table><thead><tr>'+labels.map((x,i)=>'<th'+(colors[i]?' class="'+colors[i]+'"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((x,i)=>'<td'+(colors[i]?' class="'+colors[i]+'"':'')+'>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function show(){document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));if(view==='order'){showOrder();return}if(view!=='analysis'){
 const rows=records.filter(x=>x.m===+view);
-content.innerHTML='<h2>'+view+'월 근무표</h2><p>위에서부터 당직사령, 당직부관입니다. 화살표는 배정이 바뀐 순서이고, 괄호 안은 서로 바꾼 상대 근무일입니다. 교대 표시를 누르면 최초·최종 배정과 사유를 볼 수 있습니다.</p><div class="scroll"><div class="calendar">'+days.map(d=>'<strong>'+d+'</strong>').join('')+'<div></div>'.repeat(rows[0].w)+rows.map(x=>'<div class="day"><b>'+x.d+'</b>'+x.people.map((n,r)=>assignment(x,n,r)).join('')+'</div>').join('')+'</div></div>';return;}
+content.innerHTML='<h2>'+view+'월 근무표</h2><p>위에서부터 당직사령, 당직부관입니다. 화살표는 배정이 바뀐 순서이고, 괄호 안은 서로 바꾼 상대 근무일입니다. 교대 표시를 누르면 최초·최종 배정과 사유를 볼 수 있습니다.</p><div class="scroll"><div class="calendar">'+days.map((d,w)=>'<strong class="'+dayColors[w]+'">'+d+'</strong>').join('')+'<div></div>'.repeat(rows[0].w)+rows.map(x=>'<div class="day '+dayColors[x.w]+'"><b>'+x.d+'</b>'+x.people.map((n,r)=>assignment(x,n,r)).join('')+'</div>').join('')+'</div></div>';return;}
 const scheduled=records.filter(x=>period==='all'||x.m===+period);
 const rows=scheduled.filter(x=>!pendingOn(x,role));
 const people=[...new Set(orderLists[role].flat().concat(names[role]))];
