@@ -76,7 +76,7 @@ const content=document.getElementById('content');let view='11', period='all', ro
 function table(labels,rows,colors=[]){return '<div class="scroll"><table><thead><tr>'+labels.map((x,i)=>'<th'+(colors[i]?' class="'+colors[i]+'"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((x,i)=>'<td'+(colors[i]?' class="'+colors[i]+'"':'')+'>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function show(){document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));if(view==='order'){showOrder();return}if(view!=='analysis'){
 const rows=records.filter(x=>x.m===+view);
-content.innerHTML='<h2>'+view+'월 차례표</h2><p>위에서부터 햇살팀, 달빛팀입니다. 화살표는 배정이 바뀐 순서이고, 괄호 안은 서로 바꾼 상대 근무일입니다. 교대 표시를 누르면 최초·마지막으로 맡은 친구과 사유를 볼 수 있습니다.</p><div class="scroll"><div class="calendar">'+days.map((d,w)=>'<strong class="'+dayColors[w]+'">'+d+'</strong>').join('')+'<div></div>'.repeat(rows[0].w)+rows.map(x=>'<div class="day '+dayColors[x.w]+'"><b>'+x.d+'</b>'+x.people.map((n,r)=>assignment(x,n,r)).join('')+'</div>').join('')+'</div></div>';return;}
+content.innerHTML='<h2>'+view+'월 차례표</h2><p>윗줄은 햇살팀, 아랫줄은 달빛팀이에요. 화살표는 차례가 바뀐 순서이고, 괄호 안은 서로 바꾼 날짜예요. 이름을 누르면 처음 맡은 친구와 마지막으로 맡은 친구, 바꾼 이유를 볼 수 있어요.</p><div class="scroll"><div class="calendar">'+days.map((d,w)=>'<strong class="'+dayColors[w]+'">'+d+'</strong>').join('')+'<div></div>'.repeat(rows[0].w)+rows.map(x=>'<div class="day '+dayColors[x.w]+'"><b>'+x.d+'</b>'+x.people.map((n,r)=>assignment(x,n,r)).join('')+'</div>').join('')+'</div></div>';return;}
 const scheduled=records.filter(x=>period==='all'||x.m===+period);
 const rows=scheduled.filter(x=>!pendingOn(x,role));
 const people=[...new Set(orderLists[role].flat().concat(names[role]))];
