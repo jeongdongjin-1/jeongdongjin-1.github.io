@@ -1,18 +1,29 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scene 1 | 당직 근무표</title><style>
-*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#152b40;font:16px system-ui}header{background:#182e48;color:white;padding:32px max(20px,calc((100% - 1060px)/2))}h1{margin:0}main{max-width:1100px;margin:auto;padding:20px}nav{display:flex;gap:8px;flex-wrap:wrap}button,select{font:inherit;padding:8px 12px;border:1px solid #94a8bb;border-radius:7px;background:white;color:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#182e48;color:white}.scroll{overflow:auto}.calendar{min-width:550px;display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:#ccd9e2}.calendar>*{padding:9px;background:#fff}.calendar strong{background:#dde8ef}.day{min-height:80px}.day b,.day span{display:block}.day span{font-size:14px}.day b{color:#8b3e24}table{width:100%;min-width:500px;border-collapse:collapse;background:white}th,td{text-align:left;padding:8px;border-bottom:1px solid #d6dfe7}th{background:#dde8ef}label{display:inline-block;margin:0 12px 12px 0}small{display:block;margin-top:8px}</style>
-<header><h1>당직 근무표</h1><small>2026년 11–12월 · 가명과 예시 일정</small></header><main><nav><button data-view="11">11월</button><button data-view="12">12월</button><button data-view="analysis">순서 분석</button></nav><section id="content"></section></main>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#152b40;font:16px system-ui}header{background:#182e48;color:white;padding:32px max(20px,calc((100% - 1060px)/2))}h1{margin:0}main{max-width:1100px;margin:auto;padding:20px}nav{display:flex;gap:8px;flex-wrap:wrap}button,select{font:inherit;padding:8px 12px;border:1px solid #94a8bb;border-radius:7px;background:white;color:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#182e48;color:white}.scroll{overflow:auto}.calendar{min-width:550px;display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:#ccd9e2}.calendar>*{padding:9px;background:#fff}.calendar strong{background:#dde8ef}.day{min-height:80px}.day b,.day span{display:block}.day span{font-size:14px}.day b{color:#8b3e24}table{width:100%;min-width:500px;border-collapse:collapse;background:white}th,td{text-align:left;padding:8px;border-bottom:1px solid #d6dfe7}th{background:#dde8ef}label{display:inline-block;margin:0 12px 12px 0}small{display:block;margin-top:8px}.swap{color:#8b3e24;font-weight:600;line-height:1.45}.day span+span{margin-top:5px}</style>
+<header><h1>당직 근무표</h1><small>2026년 11–12월 · 사진 속 가명 · 예시 배정 및 교대</small></header><main><nav><button data-view="11">11월</button><button data-view="12">12월</button><button data-view="analysis">순서 분석</button></nav><section id="content"></section></main>
 <script>
-const names=[['윤가람','한도윤','서하진','문지호','노유안','정나래','유다온','권서우'],['신하람','오시우','백지안','강해솔','차유진','남다인','송재희','안하준']];
+const names=[['최종민','김진','김다빈','최예림','이채원','이주형','박은아','정종혁','신성우','박민재','조진수','박현','손기영','기재도','김광식','이지영','김세창','홍순규','임결'],['김동석','최주희','배성빈','봉지연','조성현','박현빈','윤민식','이태영','진우석','김용욱','김아영','조종범','안병길','한상원','김성배','김경민','류신','강승완']];
 const days=['일','월','화','수','목','금','토'];
 const records=[11,12].flatMap(m=>Array.from({length:m===11?30:31},(_,i)=>{
 const w=new Date(2026,m-1,i+1).getDay();const turn=i+(m===12?30:0);
 return {m,d:i+1,w,people:names.map((list,r)=>list[(turn+(r?Math.floor(turn/7):0))%list.length])};}));
+const swaps=[[0,11,7,13],[0,11,13,20],[1,11,14,21],[0,12,4,11],[1,12,5,12],[1,12,12,19]];
+for(const [role,month,first,second] of swaps){
+  const a=records.find(x=>x.m===month&&x.d===first), b=records.find(x=>x.m===month&&x.d===second);
+  const originalA=a.people[role], originalB=b.people[role];
+  a.history??=[[],[]]; b.history??=[[],[]];
+  if(!a.history[role].length) a.history[role].push(originalA);
+  if(!b.history[role].length) b.history[role].push(originalB);
+  a.history[role].push(originalB+' ('+month+'.'+second+')');
+  b.history[role].push(originalA+' ('+month+'.'+first+')');
+  a.people[role]=originalB; b.people[role]=originalA;
+}
 const content=document.getElementById('content');let view='11', period='all', role=0;
 function table(labels,rows){return '<div class="scroll"><table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function show(){document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));if(view!=='analysis'){
 const rows=records.filter(x=>x.m===+view);
-content.innerHTML='<h2>'+view+'월 근무표</h2><p>위에서부터 당직사령, 당직부관</p><div class="scroll"><div class="calendar">'+days.map(d=>'<strong>'+d+'</strong>').join('')+'<div></div>'.repeat(rows[0].w)+rows.map(x=>'<div class="day"><b>'+x.d+'</b>'+x.people.map(n=>'<span>'+n+'</span>').join('')+'</div>').join('')+'</div></div>';return;}
+content.innerHTML='<h2>'+view+'월 근무표</h2><p>위에서부터 당직사령, 당직부관입니다. 화살표는 배정이 바뀐 순서이고, 괄호 안은 서로 바꾼 상대 근무일입니다.</p><div class="scroll"><div class="calendar">'+days.map(d=>'<strong>'+d+'</strong>').join('')+'<div></div>'.repeat(rows[0].w)+rows.map(x=>'<div class="day"><b>'+x.d+'</b>'+x.people.map((n,r)=>x.history?.[r].length?'<span class="swap">'+x.history[r].join(' → ')+'</span>':'<span>'+n+'</span>').join('')+'</div>').join('')+'</div></div>';return;}
 const rows=records.filter(x=>period==='all'||x.m===+period);
 const people=names[role];const latest=people.indexOf(rows.at(-1).people[role]);
 const byPerson=people.map((n,i)=>{const mine=rows.filter(x=>x.people[role]===n);return [i+1,n,mine.length,...days.map((_,w)=>mine.filter(x=>x.w===w).length)];});
