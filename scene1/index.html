@@ -123,4 +123,26 @@ async function showLatestScheduleUpdate() {
   }
 }
 showLatestScheduleUpdate();
+
+// Use a separate counter for each calendar day in Korea.
+const dateParts = new Intl.DateTimeFormat('en', {
+  timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+}).formatToParts(new Date());
+const dateValues = Object.fromEntries(dateParts.map(({type, value}) => [type, value]));
+const dateKey = [dateValues.year, dateValues.month, dateValues.day].join('-');
+const visitLine = document.createElement('small');
+const visitBadge = document.createElement('img');
+visitBadge.alt = '오늘 접속 횟수';
+visitBadge.height = 20;
+visitBadge.style.display = 'block';
+visitBadge.referrerPolicy = 'no-referrer';
+visitBadge.addEventListener('error', () => {
+  visitLine.textContent = '오늘 접속 횟수 · 집계 확인 불가';
+}, {once: true});
+visitLine.append(visitBadge);
+document.querySelector('header').append(visitLine);
+const counterUrl = new URL('https://hits.sh/jeongdongjin-1.github.io/scene1/daily/' + dateKey + '.svg');
+counterUrl.searchParams.set('label', '오늘 접속 횟수');
+counterUrl.searchParams.set('color', '007c70');
+visitBadge.src = counterUrl.href;
 </script></html>
