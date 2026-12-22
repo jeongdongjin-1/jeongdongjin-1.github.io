@@ -3,99 +3,12 @@
 *{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#152b40;font:16px system-ui}header{background:#182e48;color:white;padding:32px max(20px,calc((100% - 1060px)/2))}h1{margin:0}main{max-width:1100px;margin:auto;padding:20px}nav{display:flex;gap:8px;flex-wrap:wrap}button,select{font:inherit;padding:8px 12px;border:1px solid #94a8bb;border-radius:7px;background:white;color:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#182e48;color:white}.scroll{overflow:auto}.calendar{min-width:550px;display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:#ccd9e2}.calendar>*{padding:9px;background:#fff}.calendar strong{background:#dde8ef}.day{min-height:80px}.day b,.day span{display:block}.day span{font-size:14px}.day b{color:#8b3e24}table{width:100%;min-width:500px;border-collapse:collapse;background:white}th,td{text-align:left;padding:8px;border-bottom:1px solid #d6dfe7}th{background:#dde8ef}label{display:inline-block;margin:0 12px 12px 0}small{display:block;margin-top:8px}.swap{color:#8b3e24;font-weight:600;line-height:1.45}.day span+span{margin-top:5px}details{margin-top:5px;font-size:14px}summary{cursor:pointer}details p{margin:5px 0;color:#324b60}
 .weekday{--day-bg:#e7efff;--day-ink:#244c86;--day-line:#5a82c1}.friday{--day-bg:#dff3ea;--day-ink:#155840;--day-line:#39856b}.weekend{--day-bg:#ffe9df;--day-ink:#8a3b24;--day-line:#bd6b50}.calendar strong[class],.calendar .day[class] b,.scroll th[class]{background:var(--day-bg);color:var(--day-ink)}.calendar strong[class],.scroll th[class]{border-bottom:3px solid var(--day-line)}.calendar .day[class] b{border-radius:5px;padding:2px 6px;margin-bottom:5px}.scroll td[class]{background:var(--day-bg)}
 </style>
-<header><h1>우리들의 차례표</h1><small>2027년 1월 · 가칭 · 새로운 차례 / 2026년 이전 기록</small></header><main><nav><button data-view="jan">2027년 1월</button><button data-view="janOrder">2027 팀별 차례</button><button data-view="janAnalysis">1월 한눈에 보기</button><button data-view="11">2026년 11월</button><button data-view="12">2026년 12월</button><button data-view="order">2026 팀별 차례</button><button data-view="analysis">2026 한눈에 보기</button></nav><section id="content"></section></main>
+<header><h1>우리들의 차례표</h1><small>2027년 1월 · 가칭 · 새로운 차례</small></header><main><nav><button data-view="jan">2027년 1월</button><button data-view="janOrder">2027 팀별 차례</button><button data-view="janAnalysis">1월 한눈에 보기</button></nav><section id="content"></section></main>
 <script>
-const names=[['최종민','김진','김다빈','최예림','이채원','이주형','박은아','정종혁','신성우','박민재','조진수','박현','손기영','기재도','김광식','이지영','김세창','홍순규','임결'],['김동석','최주희','배성빈','봉지연','조성현','박현빈','윤민식','이태영','진우석','김용욱','김아영','조종범','안병길','한상원','김성배','김경민','류신','강승완']];
 const days=['일','월','화','수','목','금','토'];
 const dayColors=['weekend','weekday','weekday','weekday','weekday','friday','weekend'];
-const orderLists=[
- ['최종민 김진 김다빈 최예림 이채원 이주형 박은아 정종혁 신성우 박동혁 조진수 박현 손기영 박민재 기재도 김광식 이지영 김세창 홍순규 임결',
-  '이지영 김세창 홍순규 박동혁 임결 최종민 이채원 김다빈 최예림 김진 이주형 박은아 신성우 정종혁 조진수 박현 손기영 박민재 기재도 김광식',
-  '홍순규 임결 최종민 정종혁 박동혁 조진수 박현 손기영 박민재 기재도 김광식 이채원 김다빈 최예림 김진 이주형 박은아 신성우 이지영 김세창'],
- ['김동석 최주희 배성빈 봉지연 조성현 박현빈 윤민식 이태영 진우석 김용욱 김아영 조종범 안병길 한상원 김성배 김경민 류신 강승완',
-  '최주희 조종범 류신 이태영 진우석 김용욱 김아영 배성빈 봉지연 안병길 조성현 윤민식 박현빈 한상원 강승완 김동석 김성배 김경민',
-  '강승완 김성배 김동석 안병길 배성빈 봉지연 조성현 박현빈 한상원 윤민식 류신 조종범 최주희 김경민 이태영 진우석 김용욱 김아영']
-].map(columns=>columns.map(column=>column.split(' ')));
-let orderRole=0;
-function showOrder(){
- const columns=orderLists[orderRole];
- const rows=Array.from({length:Math.max(...columns.map(column=>column.length))},(_,i)=>[i+1,...columns.map(column=>column[i]||'—')]);
- content.innerHTML='<h2>누가 먼저 할까요?</h2><p>사진의 위에서 아래 순서입니다. 햇살팀과 달빛팀을 선택해 평일·금요일·토요일 순번을 비교할 수 있습니다.</p><label>팀 <select id="orderRole"><option value="0">햇살팀</option><option value="1">달빛팀</option></select></label>'+table(['순번','평일','금요일','토요일'],rows,['','weekday','friday','weekend'])+'<p>성명은 사진 속 가명입니다. 판독이 불확실한 성명은 원본을 확인하세요.</p>';
- const select=document.getElementById('orderRole');select.value=orderRole;select.onchange=()=>{orderRole=+select.value;showOrder();document.getElementById('orderRole').focus()};
-}
-const rotationType=(m,d,w)=>w===0||(m===12&&d===25)?-1:w===5?1:w===6?2:0;
-const turns=[0,0,0];
-const records=[11,12].flatMap(m=>Array.from({length:m===11?30:31},(_,i)=>{
-const w=new Date(2026,m-1,i+1).getDay();const turn=i+(m===12?30:0);
-const group=rotationType(m,i+1,w), slot=group<0?-1:turns[group]++;
-const people=names.map((list,r)=>group<0?list[(turn+r)%list.length]:orderLists[r][group][slot%orderLists[r][group].length]);
-return {m,d:i+1,w,group,original:[...people],people};}));
-const swaps=[[0,11,7,13,'개인 일정'],[0,11,13,20,'근무 일정 조정'],[1,11,14,21,'개인 일정'],[0,12,4,11,'교육 일정'],[1,12,5,12,'개인 일정'],[1,12,12,19,'근무 일정 조정']];
-const holidays=new Set(['12-25']);
-const pendingSwap={role:1,month:12,first:26,second:28,reason:'일정 확인 중'};
-const pendingOn=(x,r)=>r===pendingSwap.role&&x.m===pendingSwap.month&&[pendingSwap.first,pendingSwap.second].includes(x.d);
-const isHoliday=x=>holidays.has(x.m+'-'+x.d);
-const dayIndex=x=>Date.UTC(2026,x.m-1,x.d)/86400000;
-const changes=[];
-for(const [index,[role,month,first,second,reason]] of swaps.entries()){
-  const a=records.find(x=>x.m===month&&x.d===first), b=records.find(x=>x.m===month&&x.d===second);
-  const originalA=a.people[role], originalB=b.people[role];
-  a.history??=[[],[]]; b.history??=[[],[]];
-  a.reasons??=[[],[]]; b.reasons??=[[],[]];
-  a.reasons[role].push(reason); b.reasons[role].push(reason);
-  if(!a.history[role].length) a.history[role].push(originalA);
-  if(!b.history[role].length) b.history[role].push(originalB);
-  a.history[role].push(originalB+' ('+month+'.'+second+')');
-  b.history[role].push(originalA+' ('+month+'.'+first+')');
-  a.people[role]=originalB; b.people[role]=originalA;
-  const key='서로 바꿈 '+String(index+1).padStart(2,'0');
-  a.changeIds??=[[],[]]; b.changeIds??=[[],[]];
-  a.changeIds[role].push(key); b.changeIds[role].push(key);
-  changes.push({key,role,month,first,second,reason,summary:originalA+' ↔ '+originalB});
-}
-const substitute=records.find(x=>x.m===12&&x.d===23);
-const substituteRole=0;
-const former=substitute.people[substituteRole];
-const replacement=names[substituteRole].find(name=>name!==former);
-substitute.people[substituteRole]=replacement;
-substitute.history=[[former,replacement],[]];
-substitute.reasons=[['교육 일정'],[]];
-substitute.changeIds=[['대신 맡기 01'],[]];
-changes.push({key:'대신 맡기 01',role:substituteRole,month:12,first:23,second:null,reason:'교육 일정',summary:former+' → '+replacement});
-function assignment(x,n,r){
- const chain=x.history?.[r];
- if(pendingOn(x,r)){
-  const otherDay=x.d===pendingSwap.first?pendingSwap.second:pendingSwap.first;
-  const other=records.find(y=>y.m===x.m&&y.d===otherDay);
-  return '<details><summary>'+n+' → '+other.people[r]+' ('+x.m+'.'+otherDay+') · 예정</summary><p>현재 배정 '+n+'<br>예정 배정 '+other.people[r]+'<br>사유 '+pendingSwap.reason+'</p></details>';
- }
- if(!chain?.length) return '<span>'+n+'</span>';
- return '<details><summary class="swap">'+chain.join(' → ')+' · 확정</summary><p>최초 '+chain[0]+'<br>최종 '+n+'<br>유형 '+x.changeIds[r].join(' → ')+'<br>교대 사유 '+x.reasons[r].join(' → ')+'</p></details>';
-}
-const content=document.getElementById('content');let view='11', period='all', role=0;
 function table(labels,rows,colors=[]){return '<div class="scroll"><table><thead><tr>'+labels.map((x,i)=>'<th'+(colors[i]?' class="'+colors[i]+'"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((x,i)=>'<td'+(colors[i]?' class="'+colors[i]+'"':'')+'>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
-function show(){document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));if(view==='order'){showOrder();return}if(view!=='analysis'){
-const rows=records.filter(x=>x.m===+view);
-content.innerHTML='<h2>'+view+'월 차례표</h2><p>윗줄은 햇살팀, 아랫줄은 달빛팀이에요. 화살표는 차례가 바뀐 순서이고, 괄호 안은 서로 바꾼 날짜예요. 이름을 누르면 처음 맡은 친구와 마지막으로 맡은 친구, 바꾼 이유를 볼 수 있어요.</p><div class="scroll"><div class="calendar">'+days.map((d,w)=>'<strong class="'+dayColors[w]+'">'+d+'</strong>').join('')+'<div></div>'.repeat(rows[0].w)+rows.map(x=>'<div class="day '+dayColors[x.w]+'"><b>'+x.d+'</b>'+x.people.map((n,r)=>assignment(x,n,r)).join('')+'</div>').join('')+'</div></div>';return;}
-const scheduled=records.filter(x=>period==='all'||x.m===+period);
-const rows=scheduled.filter(x=>!pendingOn(x,role));
-const people=[...new Set(orderLists[role].flat().concat(names[role]))];
-const nextRows=['평일','금요일','토요일'].map((label,g)=>{
-  const recent=scheduled.filter(x=>x.group===g).at(-1);
-  const list=orderLists[role][g];
-  const index=recent?list.indexOf(recent.original[role]):-1;
-  return [label,recent?recent.m+'/'+recent.d:'—',recent?.original[role]||'—',recent?recent.people[role]:'—',index<0?'—':list[(index+1)%list.length]];
-});
-const changeRows=changes.filter(c=>c.role===role&&(period==='all'||+period===c.month)).map(c=>[c.key,c.month+'/'+c.first+(c.second?' ↔ '+c.month+'/'+c.second:''),c.summary,c.reason]);
-if(role===pendingSwap.role&&(period==='all'||+period===pendingSwap.month))changeRows.push(['서로 바꿈 예정','12/26 ↔ 12/28','확정 대기',pendingSwap.reason]);
-const byPerson=people.map((n,i)=>{const mine=rows.filter(x=>x.people[role]===n);return [i+1,n,mine.length,...days.map((_,w)=>mine.filter(x=>x.w===w).length)];});
-const burden=people.map(n=>{
- const mine=rows.filter(x=>x.people[role]===n);
- return [n,mine.filter(x=>x.w===5).length,mine.filter(x=>x.w===0||x.w===6).length,mine.filter(isHoliday).length,mine.filter((x,i)=>i>0&&dayIndex(x)-dayIndex(mine[i-1])===1).length];
-});
-const byDay=days.map((day,w)=>{const total=rows.filter(x=>x.w===w).length;const max=Math.max(...byPerson.map(p=>p[w+3]));return [day,total,byPerson.filter(p=>p[w+3]===max&&max).map(p=>p[1]).join(', ')||'—',max,total?(100*max/total).toFixed(1)+'%':'—'];});
-content.innerHTML='<h2>차례 한눈에 보기</h2><label>기간 <select id="period"><option value="all">11–12월</option><option value="11">11월</option><option value="12">12월</option></select></label><label>팀 <select id="role"><option value="0">햇살팀</option><option value="1">달빛팀</option></select></label><h3>바꾼 뒤 다음 차례</h3><p>예시 규칙은 서로 바꿈와 대신 맡기 모두 원래 맡기로 한 친구의 차례가 지나간 것으로 봐요. 대신 맡은 친구는 맡은 횟수가 늘고, 원래 자기 차례는 그대로예요. 일요일·공휴일은 별도 배정으로 처리합니다.</p>'+table(['구분','최근 날짜','처음 맡은 친구','마지막으로 맡은 친구','다음 차례'],nextRows)+'<h3>서로 바꿨어요 · 대신 했어요</h3>'+table(['유형','대상 근무일','배정 변경','사유'],changeRows)+'<p>집계 대상 '+rows.length+'건 · 예정 교대 제외 '+(scheduled.length-rows.length)+'건</p><h3>개인별 맡은 횟수</h3>'+table(['순번','이름','합계',...days],byPerson)+'<h3>요일별 배정 집중도</h3>'+table(['요일','배정 건수','최다 배정','횟수','비중'],byDay)+'<p>비중은 해당 요일의 전체 배정 중 개인 최다 배정의 비율입니다.</p><h3>금요일·주말·공휴일 및 연속 근무</h3>'+table(['이름','금요일','주말','공휴일','연속 근무 쌍'],burden)+'<p>공휴일이 금요일이나 주말과 겹칠 수 있습니다. 연속 근무는 같은 사람이 이틀 연달아 근무한 날짜 쌍을 셉니다.</p><h3>현행 방식의 문제점과 개선안</h3>'+table(['문제점','개선안'],[['교대가 이어지면 마지막으로 맡은 친구을 확인하기 어렵습니다.','최초 배정, 마지막으로 맡은 친구, 교대 사유를 구분해 기록합니다.'],['미확정 교대를 실적에 포함하면 횟수가 달라집니다.','예정·확정을 구분하고 확정 배정만 집계합니다.'],['전체 횟수만으로는 주말·공휴일 부담을 파악하기 어렵습니다.','요일별 횟수, 공휴일 배정, 근무 가능일, 연속 배정을 함께 확인합니다.']]);
-const p=document.getElementById('period'),r=document.getElementById('role');p.value=period;r.value=role;p.onchange=()=>{period=p.value;show();document.getElementById('period').focus()};r.onchange=()=>{role=+r.value;show();document.getElementById('role').focus()};}
+const content=document.getElementById('content');let view='jan';
 // 2027 January: public aliases only, independent weekday / Friday / weekend queues.
 const janTeams=[["필립","치킨까스","찰리홍","모남","우사기","째째","랄랄","인간병기","뽀삐","창외","은요미","초신성","도련님","생선까스","바큰","준희맘","겨울나무","서준빠","와포"],["철강","필교","카니","서감","퇴근요정","아중","신","치즈까스","고메","GTA","블랙스완","여름삼촌","패션러너","공주","돈까스","앞길","백설기","통벽"]];
 const janRows=[{"d":1,"w":5,"g":1,"people":["와포","통벽"]},{"d":2,"w":6,"g":2,"people":["필립","철강"]},{"d":3,"w":0,"g":2,"people":["치킨까스","필교"]},{"d":4,"w":1,"g":0,"people":["필립","철강"]},{"d":5,"w":2,"g":0,"people":["치킨까스","필교"]},{"d":6,"w":3,"g":0,"people":["찰리홍","카니"]},{"d":7,"w":4,"g":0,"people":["모남","서감"]},{"d":8,"w":5,"g":1,"people":["서준빠","백설기"]},{"d":9,"w":6,"g":2,"people":["찰리홍","카니"]},{"d":10,"w":0,"g":2,"people":["모남","서감"]},{"d":11,"w":1,"g":0,"people":["우사기","퇴근요정"]},{"d":12,"w":2,"g":0,"people":["째째","아중"]},{"d":13,"w":3,"g":0,"people":["랄랄","신"]},{"d":14,"w":4,"g":0,"people":["인간병기","치즈까스"]},{"d":15,"w":5,"g":1,"people":["겨울나무","앞길"]},{"d":16,"w":6,"g":2,"people":["우사기","퇴근요정"]},{"d":17,"w":0,"g":2,"people":["째째","아중"]},{"d":18,"w":1,"g":0,"people":["뽀삐","고메"]},{"d":19,"w":2,"g":0,"people":["창외","GTA"]},{"d":20,"w":3,"g":0,"people":["은요미","블랙스완"]},{"d":21,"w":4,"g":0,"people":["초신성","여름삼촌"]},{"d":22,"w":5,"g":1,"people":["준희맘","돈까스"]},{"d":23,"w":6,"g":2,"people":["랄랄","신"]},{"d":24,"w":0,"g":2,"people":["인간병기","치즈까스"]},{"d":25,"w":1,"g":0,"people":["도련님","패션러너"]},{"d":26,"w":2,"g":0,"people":["생선까스","공주"]},{"d":27,"w":3,"g":0,"people":["바큰","돈까스"]},{"d":28,"w":4,"g":0,"people":["준희맘","앞길"]},{"d":29,"w":5,"g":1,"people":["바큰","공주"]},{"d":30,"w":6,"g":2,"people":["뽀삐","고메"]},{"d":31,"w":0,"g":2,"people":["창외","GTA"]}];
@@ -105,7 +18,6 @@ let janRole=0;
 function janTeamSelect(){return '<label>팀 <select id="janRole"><option value="0">햇살팀</option><option value="1">달빛팀</option></select></label>'}
 function bindJanTeam(){const s=document.getElementById('janRole');s.value=janRole;s.onchange=()=>{janRole=+s.value;showCurrent();document.getElementById('janRole').focus()}}
 function showCurrent(){
- if(!['jan','janOrder','janAnalysis'].includes(view)){show();return}
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
  if(view==='jan'){
  content.innerHTML='<h2>2027년 1월 차례표</h2><p>☀️ 윗줄은 햇살팀, 🌙 아랫줄은 달빛팀입니다. 1월부터 새 순번을 적용하며 가칭만 표시합니다.</p><p><b>월~목</b> 순방향 · <b>금요일</b> 역방향 · <b>토~일</b> 순방향 (각각 독립 순환)</p><div class="scroll"><div class="calendar">'+days.map((d,w)=>'<strong class="'+dayColors[w]+'">'+d+'</strong>').join('')+'<div></div>'.repeat(janRows[0].w)+janRows.map(x=>'<div class="day '+dayColors[x.w]+'"><b>'+x.d+'</b>'+x.people.map((n,r)=>'<span>'+ (r===0?'☀️ ':'🌙 ')+n+'</span>').join('')+'</div>').join('')+'</div></div>';return;
