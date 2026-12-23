@@ -5,6 +5,7 @@
 .holiday-name{color:#b91c1c;font-weight:600;overflow-wrap:anywhere}.calendar .day.holiday b{font-size:14px}
 .calendar .day .person{display:flex;align-items:flex-start;gap:4px;line-height:1.3}.calendar .day .person i{font-style:normal;flex:none}.calendar .day .person-name{display:inline-block;white-space:nowrap;line-height:1.3}
 .roster-notice{background:#fff;border:1px solid #d6dfe7;border-left:4px solid #7651bd;border-radius:8px;padding:12px 16px;margin:14px 0}.roster-notice h3{margin:0 0 7px;font-size:16px}.roster-notice .upcoming{margin:12px 0 5px}.roster-notice p{margin:0;font-size:14px;line-height:1.6}.roster-notice ul{margin:0;padding-left:20px;line-height:1.6;font-size:14px}.new-duty{color:#7c3aed;font-weight:700}.last-duty{color:#dc2626;font-weight:700}.normal-duty{color:#111111}
+.rule-duty{color:#805b00;background:#ffed8a;font-weight:700;border-radius:4px;padding:0 2px}
 </style>
 <header><h1>우리들의 차례표</h1><small>2027년 1월 · 가칭 · 새로운 차례</small></header><main><nav><button data-view="jan">2027년 1월</button><button data-view="janOrder">2027 팀별 차례</button><button data-view="janAnalysis">1월 한눈에 보기</button><button data-view="holidays">2027 공휴일</button></nav><section id="content"></section></main>
 <script>
@@ -13,20 +14,27 @@ const dayColors=['weekend','weekday','weekday','weekday','weekday','friday','wee
 function table(labels,rows,colors=[]){return '<div class="scroll"><table><thead><tr>'+labels.map((x,i)=>'<th'+(colors[i]?' class="'+colors[i]+'"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((x,i)=>'<td'+(colors[i]?' class="'+colors[i]+'"':'')+'>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 const content=document.getElementById('content');let view='jan';
 // 2027 January: public aliases only, independent weekday / Friday / weekend queues.
-const janTeams=[["필립","치킨까스","찰리홍","모남","우사기","째째","랄랄","인간변기","뽀삐","창외","은요미","초신성","도련님","생선까스","바큰","준희맘","겨울나무","서준빠","와포"],["철강","필교","카니","서감","퇴근요정","아중","신","치즈까스","고메","GTA","블랙스완","여름삼촌","패션러너","공주","돈까스","앞길","백설기","통벽"]];
-const janRows=[{"d":1,"w":5,"g":2,"people":["필립","철강"],"holiday":true},{"d":2,"w":6,"g":2,"people":["치킨까스","필교"]},{"d":3,"w":0,"g":2,"people":["찰리홍","카니"]},{"d":4,"w":1,"g":0,"people":["필립","철강"]},{"d":5,"w":2,"g":0,"people":["치킨까스","필교"]},{"d":6,"w":3,"g":0,"people":["찰리홍","카니"]},{"d":7,"w":4,"g":0,"people":["모남","서감"]},{"d":8,"w":5,"g":1,"people":["와포","통벽"]},{"d":9,"w":6,"g":2,"people":["모남","서감"]},{"d":10,"w":0,"g":2,"people":["우사기","퇴근요정"]},{"d":11,"w":1,"g":0,"people":["우사기","퇴근요정"]},{"d":12,"w":2,"g":0,"people":["째째","아중"]},{"d":13,"w":3,"g":0,"people":["랄랄","신"]},{"d":14,"w":4,"g":0,"people":["인간변기","치즈까스"]},{"d":15,"w":5,"g":1,"people":["서준빠","백설기"]},{"d":16,"w":6,"g":2,"people":["째째","아중"]},{"d":17,"w":0,"g":2,"people":["랄랄","신"]},{"d":18,"w":1,"g":0,"people":["뽀삐","고메"]},{"d":19,"w":2,"g":0,"people":["창외","GTA"]},{"d":20,"w":3,"g":0,"people":["은요미","블랙스완"]},{"d":21,"w":4,"g":0,"people":["초신성","여름삼촌"]},{"d":22,"w":5,"g":1,"people":["겨울나무","앞길"]},{"d":23,"w":6,"g":2,"people":["인간변기","치즈까스"]},{"d":24,"w":0,"g":2,"people":["뽀삐","고메"]},{"d":25,"w":1,"g":0,"people":["도련님","패션러너"]},{"d":26,"w":2,"g":0,"people":["생선까스","공주"]},{"d":27,"w":3,"g":0,"people":["바큰","돈까스"]},{"d":28,"w":4,"g":0,"people":["준희맘","앞길"]},{"d":29,"w":5,"g":1,"people":["준희맘","돈까스"]},{"d":30,"w":6,"g":2,"people":["창외","GTA"]},{"d":31,"w":0,"g":2,"people":["은요미","블랙스완"]}];
+const janTeams=[["빅보스","필립","치킨까스","찰리홍","모남","우사기","째째","랄랄","인간변기","뽀삐","창외","은요미","초신성","도련님","생선까스","바큰","준희맘","겨울나무","서준빠","와포"],["철강","필교","카니","서감","퇴근요정","아중","신","치즈까스","고메","GTA","블랙스완","여름삼촌","패션러너","공주","돈까스","앞길","백설기","통벽"]];
+const dayRestrictions=[{}, {"치즈까스":[5,6]}];
+const isAllowed=(name,team,w)=>!dayRestrictions[team][name]||dayRestrictions[team][name].includes(w);
+const janOrder=(r,g)=>{const list=g===1?[...janTeams[r]].reverse():[...janTeams[r]];return list.filter(n=>g===0?[1,2,3,4].some(w=>isAllowed(n,r,w)):g===1?isAllowed(n,r,5):[0,1,2,3,4,5,6].some(w=>isAllowed(n,r,w)))};
+const janRemaining=janTeams.map((_,r)=>[0,1,2].map(g=>janOrder(r,g)));
+function nextAlias(team,g,w){const q=janRemaining[team][g];const i=q.findIndex(n=>isAllowed(n,team,w));if(i===-1)return '미정';const n=q.splice(i,1)[0];q.push(n);return n;}
+const janRows=Array.from({length:31},(_,i)=>{const d=i+1,w=new Date(2027,0,d).getDay(),holiday=d===1,g=holiday||w===0||w===6?2:w===5?1:0;return {d,w,g,holiday,people:janTeams.map((_,r)=>nextAlias(r,g,w))}});
+function ruleAlias(name,team){return dayRestrictions[team][name]?'<span class="rule-duty">'+name+'</span>':name;}
+
 // Register alias and effective dates only after the roster change is confirmed.
 // Each team has its own alias/date map; ISO date strings are YYYY-MM-DD.
-const rosterChanges={newcomers:[{},{}],departures:[{},{}]};
+const rosterChanges={newcomers:[{"빅보스":"2027-01-01"},{}],departures:[{},{}]};
 const scheduleRecords=janRows.map(x=>({...x,date:'2027-01-'+String(x.d).padStart(2,'0')})); // append published months here
 function dutyStatus(name,team,group,date,records=scheduleRecords,changes=rosterChanges){
  if(changes.departures[team][name]===date)return 'last-duty';
  const start=changes.newcomers[team][name];
  if(start&&date>=start&&!records.some(x=>x.g===group&&x.people[team]===name&&x.date>=start&&x.date<date))return 'new-duty';
- return 'normal-duty';
+ return dayRestrictions[team][name]?'rule-duty':'normal-duty';
 }
 const janGroups=['월~목','금요일','토~일·공휴일'];
-const janOrder=(r,g)=>g===1?[...janTeams[r]].reverse():janTeams[r];
+
 const holidays2027={"1-1":"신정","2-6":"설 연휴","2-7":"설날","2-8":"설 연휴","2-9":"설날 대체공휴일","3-1":"삼일절","5-1":"노동절","5-3":"노동절 대체공휴일","5-5":"어린이날","5-13":"부처님오신날","6-6":"현충일","7-17":"제헌절","7-19":"제헌절 대체공휴일","8-15":"광복절","8-16":"광복절 대체공휴일","9-14":"추석 연휴","9-15":"추석","9-16":"추석 연휴","10-3":"개천절","10-4":"개천절 대체공휴일","10-9":"한글날","10-11":"한글날 대체공휴일","12-25":"성탄절","12-27":"성탄절 대체공휴일"};
 let holidayMonth=1;
 function showHolidays(){
@@ -44,15 +52,15 @@ function showCurrent(){
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
  if(view==='holidays'){showHolidays();return;}
  if(view==='jan'){
- content.innerHTML='<h2>2027년 1월 차례표</h2><aside class="roster-notice" aria-label="공지사항"><h3>📢 공지사항 · 인원 변동 표시 기준</h3><ul><li><strong class="new-duty">보라색</strong> : 신규 투입 인원은 월~목, 금요일, 토~일·공휴일 각각의 첫 차례에만 적용합니다. 각 유형별 두 번째 차례부터는 검은색으로 표시합니다.</li><li><strong class="last-duty">빨간색</strong> : 제외 예정 인원의 마지막 차례를 표시합니다. 대상자는 추후 확정 후 반영합니다.</li></ul><h3 class="upcoming">향후 예정 사항</h3><p>⛄ 눈꽃놀이터 (가칭) : 관련 일정에 따라 차례표가 변경될 예정입니다. 세부 일정은 추후 공지합니다.</p></aside><p>☀️ 윗줄은 햇살팀, 🌙 아랫줄은 달빛팀입니다. 1월부터 새 순번을 적용하며 가칭만 표시합니다.</p><p><b>월~목</b> 순방향 · <b>금요일</b> 역방향 · <b>토~일·공휴일</b> 순방향 (각각 독립 순환)</p><div class="scroll"><div class="calendar">'+days.map((d,w)=>'<strong class="'+dayColors[w]+'">'+d+'</strong>').join('')+'<div></div>'.repeat(janRows[0].w)+janRows.map(x=>'<div class="day '+(x.holiday?'holiday':dayColors[x.w])+'"><b>'+x.d+(x.holiday?' '+holidays2027['1-'+x.d]+' · 공휴일':'')+'</b>'+x.people.map((n,r)=>{const chars=Array.from(n),label=chars.length===4?chars.slice(0,2).join('')+'<br>'+chars.slice(2).join(''):n;return '<span class="person"><i aria-hidden="true">'+(r===0?'☀️':'🌙')+'</i><span class="person-name '+dutyStatus(n,r,x.g,'2027-01-'+String(x.d).padStart(2,'0'))+'" aria-label="'+n+'">'+label+'</span></span>'}).join('')+'</div>').join('')+'</div></div>';return;
+ content.innerHTML='<h2>2027년 1월 차례표</h2><aside class="roster-notice" aria-label="공지사항"><h3>📢 공지사항 · 인원 변동 표시 기준</h3><ul><li><strong class="new-duty">보라색</strong> : 신규 투입 인원은 월~목, 금요일, 토~일·공휴일 각각의 첫 차례에만 적용합니다. 각 유형별 두 번째 차례부터는 검은색으로 표시합니다. 햇살팀에 빅보스가 새롭게 합류합니다.</li><li><strong class="last-duty">빨간색</strong> : 제외 예정 인원의 마지막 차례를 표시합니다. 대상자는 추후 확정 후 반영합니다.</li><li><strong class="rule-duty">노란색</strong> : 별도 차례 규칙이 있는 친구입니다. <strong class="rule-duty">치즈까스</strong>는 금·토요일에만 차례가 오며, 그 외 요일에 순번이 오면 가능한 날까지 보류합니다.</li></ul><h3 class="upcoming">향후 예정 사항</h3><p>⛄ 눈꽃놀이터 (가칭) : 관련 일정에 따라 차례표가 변경될 예정입니다. 세부 일정은 추후 공지합니다.</p></aside><p>☀️ 윗줄은 햇살팀, 🌙 아랫줄은 달빛팀입니다. 1월부터 새 순번을 적용하며 가칭만 표시합니다.</p><p><b>월~목</b> 순방향 · <b>금요일</b> 역방향 · <b>토~일·공휴일</b> 순방향 (각각 독립 순환)</p><div class="scroll"><div class="calendar">'+days.map((d,w)=>'<strong class="'+dayColors[w]+'">'+d+'</strong>').join('')+'<div></div>'.repeat(janRows[0].w)+janRows.map(x=>'<div class="day '+(x.holiday?'holiday':dayColors[x.w])+'"><b>'+x.d+(x.holiday?' '+holidays2027['1-'+x.d]+' · 공휴일':'')+'</b>'+x.people.map((n,r)=>{const chars=Array.from(n),label=chars.length===4?chars.slice(0,2).join('')+'<br>'+chars.slice(2).join(''):n;return '<span class="person"><i aria-hidden="true">'+(r===0?'☀️':'🌙')+'</i><span class="person-name '+dutyStatus(n,r,x.g,'2027-01-'+String(x.d).padStart(2,'0'))+'" aria-label="'+n+'">'+label+'</span></span>'}).join('')+'</div>').join('')+'</div></div>';return;
  }
  if(view==='janOrder'){
- const list=janTeams[janRole],rev=janOrder(janRole,1);
- content.innerHTML='<h2>2027년 팀별 차례</h2><p>2026년 맡은 횟수가 적은 사람부터 순방향에 배치하고, 동일 횟수는 기존 평일 순번을 우선합니다. 공휴일을 제외한 금요일은 역순으로 운영합니다.</p>'+janTeamSelect()+table(['순번','월~목','금요일','토~일·공휴일'],list.map((n,i)=>[i+1,n,rev[i],n]),['','weekday','friday','weekend']);bindJanTeam();return;
+ const list=janTeams[janRole],forward=janOrder(janRole,0),rev=janOrder(janRole,1),weekend=janOrder(janRole,2);
+ content.innerHTML='<h2>2027년 팀별 차례</h2><p>신규 친구는 순방향 맨 앞에 배치하며, 기존 친구는 2026년 맡은 횟수가 적은 사람부터 순방향에 배치하고, 동일 횟수는 기존 평일 순번을 우선합니다. 공휴일을 제외한 금요일은 역순으로 운영합니다. 노란색 친구는 허용된 요일에만 배정합니다.</p>'+janTeamSelect()+table(['순번','월~목','금요일','토~일·공휴일'],list.map((n,i)=>[i+1,ruleAlias(forward[i]||'—',janRole),ruleAlias(rev[i]||'—',janRole),ruleAlias(weekend[i]||'—',janRole)]),['','weekday','friday','weekend']);bindJanTeam();return;
  }
  const list=janTeams[janRole];
- const stats=list.map((n,i)=>{const mine=janRows.filter(x=>x.people[janRole]===n);return [i+1,n,mine.length,...janGroups.map((_,g)=>mine.filter(x=>x.g===g).length)]});
- const next=janGroups.map((label,g)=>{const rows=janRows.filter(x=>x.g===g),last=rows.at(-1),queue=janOrder(janRole,g);return [label,rows.length,last?'1/'+last.d:'—',last?.people[janRole]||'—',queue[rows.length%queue.length]]});
+ const stats=list.map((n,i)=>{const mine=janRows.filter(x=>x.people[janRole]===n);return [i+1,ruleAlias(n,janRole),mine.length,...janGroups.map((_,g)=>mine.filter(x=>x.g===g).length)]});
+ const next=janGroups.map((label,g)=>{const rows=janRows.filter(x=>x.g===g),last=rows.at(-1),queue=janRemaining[janRole][g];return [label,rows.length,last?'1/'+last.d:'—',ruleAlias(last?.people[janRole]||'—',janRole),ruleAlias(queue.find(n=>isAllowed(n,janRole,[1,5,6][g]))||'—',janRole)]});
  content.innerHTML='<h2>2027년 1월 한눈에 보기</h2>'+janTeamSelect()+'<p>예정 차례 31건 · 가나다순 대신 확정 순번으로 표시합니다.</p>'+table(['구분','1월 횟수','최근 차례','마지막 친구','다음 차례'],next)+'<h3>개인별 예정 횟수</h3>'+table(['순번','가칭','합계','월~목','금요일','토~일·공휴일'],stats,['','','','weekday','friday','weekend']);bindJanTeam();
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;showCurrent()});view='jan';showCurrent();
