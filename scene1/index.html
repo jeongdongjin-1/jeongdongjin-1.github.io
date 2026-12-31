@@ -646,6 +646,108 @@ tr.row-hit td {
   font-size: 13px;
   font-weight: 600;
 }
+
+/* Install / Share button & sheet */
+.share-btn {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--key);
+  color: var(--on-key);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform 120ms ease-out;
+}
+.share-btn:active { transform: scale(.96); }
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / .45);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+}
+.sheet-backdrop.open { display: flex; }
+@media (min-width: 600px) {
+  .sheet-backdrop { align-items: center; }
+}
+.sheet {
+  width: 100%;
+  max-width: 440px;
+  background: var(--card);
+  color: var(--text);
+  border-radius: 22px;
+  padding: 18px 18px 20px;
+  box-shadow: var(--shadow);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.sheet-head strong {
+  font-size: 17px;
+  font-weight: 700;
+}
+.sheet-desc {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--quiet);
+  line-height: 1.5;
+}
+.sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sheet-action {
+  min-height: 46px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.sheet-action:active { transform: scale(.98); }
+.sheet-action.primary {
+  background: var(--key);
+  color: var(--on-key);
+}
+.sheet-action.disabled {
+  opacity: .55;
+  pointer-events: none;
+}
+.sheet-tip {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--fill);
+  font-size: 12.5px;
+  color: var(--quiet);
+  line-height: 1.5;
+}
+.sheet-tip strong { color: var(--text); }
 </style>
 </head>
 <body>
@@ -655,7 +757,24 @@ tr.row-hit td {
       <h1>우리들의 차례표</h1>
       <p class="sub">2027년 1월 · 가칭 · 새로운 차례</p>
     </div>
+    <button type="button" class="share-btn" id="openInstallSheet">📲 앱 설치 · 공유</button>
   </header>
+
+  <div class="sheet-backdrop" id="installSheet" role="dialog" aria-modal="true" aria-labelledby="installSheetTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <strong id="installSheetTitle">📲 우리들의 차례표 앱 설치 · 공유</strong>
+        <button type="button" class="clear-btn" style="min-height:36px;padding:0 10px" id="closeInstallSheet">닫기</button>
+      </div>
+      <p class="sheet-desc">홈 화면에 추가하면 주소창 없는 전체화면 앱으로 바로 열리고, 오프라인에서도 볼 수 있어요.</p>
+      <div class="sheet-actions">
+        <button type="button" class="sheet-action primary" id="pwaInstallBtn" hidden>앱으로 바로 설치하기</button>
+        <a class="sheet-action" id="apkDownloadBtn" href="./our-roster.apk" download="우리들의차례표.apk" hidden>안드로이드 APK 파일 다운로드</a>
+        <button type="button" class="sheet-action" id="copyShareLinkBtn">🔗 공유 링크 복사</button>
+      </div>
+      <div class="sheet-tip" id="installTip"></div>
+    </div>
+  </div>
 
   <nav class="nav-strip" aria-label="보기 선택">
     <button class="nav-btn" data-view="jan" aria-pressed="true">2027년 1월</button>
@@ -1185,6 +1304,89 @@ clearBtn.onclick = () => {
 };
 
 showCurrent();
+
+// Install / Share sheet logic
+(function() {
+  const openBtn = document.getElementById('openInstallSheet');
+  const closeBtn = document.getElementById('closeInstallSheet');
+  const backdrop = document.getElementById('installSheet');
+  const pwaBtn = document.getElementById('pwaInstallBtn');
+  const apkBtn = document.getElementById('apkDownloadBtn');
+  const copyBtn = document.getElementById('copyShareLinkBtn');
+  const tipEl = document.getElementById('installTip');
+  if (!openBtn || !backdrop) return;
+
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone) openBtn.textContent = '🔗 공유';
+
+  const ua = navigator.userAgent || '';
+  const isKakao = /KAKAOTALK/i.test(ua);
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+  const isAndroid = /Android/i.test(ua);
+
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!isStandalone) pwaBtn.hidden = false;
+  });
+
+  function updateTip() {
+    if (isKakao) {
+      tipEl.innerHTML = '<strong>카카오톡 안에서 여셨네요!</strong><br>우측 하단 <strong>⋮</strong> (또는 상단 <strong>⋯</strong>) → <strong>다른 브라우저로 열기</strong>(크롬·사파리) 후 설치하면 홈 화면에 바로 추가돼요.';
+    } else if (isIOS) {
+      tipEl.innerHTML = '<strong>아이폰 설치 방법</strong><br>Safari 하단 <strong>공유(□↑)</strong> 버튼 → <strong>홈 화면에 추가</strong>를 눌러 주세요.';
+    } else if (isAndroid) {
+      tipEl.innerHTML = '<strong>안드로이드 설치 방법</strong><br>크롬·삼성 인터넷 메뉴(<strong>⋮</strong>) → <strong>앱 설치</strong> 또는 <strong>홈 화면에 추가</strong>를 눌러 주세요.' + (apkBtn.hidden ? '' : '<br>또는 위 <strong>APK 파일 다운로드</strong>로 직접 설치할 수 있어요.');
+    } else {
+      tipEl.innerHTML = '<strong>공유 팁</strong><br>위 링크 복사 버튼으로 주소를 친구에게 보내면 휴대폰에서 바로 앱으로 설치해 볼 수 있어요.';
+    }
+  }
+
+  // Show APK button automatically only if ./our-roster.apk exists on the server
+  if (/^https?:/.test(location.protocol)) {
+    fetch('./our-roster.apk', { method: 'HEAD' }).then(res => {
+      if (res.ok) {
+        apkBtn.hidden = false;
+        updateTip();
+      }
+    }).catch(() => {});
+  }
+
+  updateTip();
+
+  openBtn.onclick = () => backdrop.classList.add('open');
+  closeBtn.onclick = () => backdrop.classList.remove('open');
+  backdrop.onclick = (e) => {
+    if (e.target === backdrop) backdrop.classList.remove('open');
+  };
+
+  pwaBtn.onclick = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    try { await deferredPrompt.userChoice; } catch {}
+    deferredPrompt = null;
+    pwaBtn.hidden = true;
+  };
+
+  copyBtn.onclick = async () => {
+    const shareUrl = location.href.split('#')[0];
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: '우리들의 차례표', text: '2027년 1월 차례표 앱에서 확인하세요!', url: shareUrl });
+        return;
+      } catch {}
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      copyBtn.textContent = '✅ 링크 복사됐어요!';
+      setTimeout(() => { copyBtn.textContent = '🔗 공유 링크 복사'; }, 2000);
+    } catch {
+      copyBtn.textContent = shareUrl;
+    }
+  };
+})();
+
 // PWA service worker (only when served over http/https)
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
   window.addEventListener('load', () => {

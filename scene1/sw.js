@@ -1,5 +1,5 @@
 /* 우리들의 차례표 — 오프라인 캐시 서비스워커 */
-const CACHE_NAME = 'our-roster-v1';
+const CACHE_NAME = 'our-roster-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -26,7 +26,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || req.url.endsWith('.apk')) return;
 
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
