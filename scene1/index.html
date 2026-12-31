@@ -1,149 +1,1197 @@
 <!doctype html>
-<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scene 1 | 우리들의 차례표</title><style>
-*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#152b40;font:16px system-ui}header{background:#182e48;color:white;padding:32px max(20px,calc((100% - 1060px)/2))}h1{margin:0}main{max-width:1100px;margin:auto;padding:20px}nav{display:flex;gap:8px;flex-wrap:wrap}button,select{font:inherit;padding:8px 12px;border:1px solid #94a8bb;border-radius:7px;background:white;color:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#182e48;color:white}.scroll{overflow:auto}.calendar{min-width:550px;display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:#ccd9e2}.calendar>*{padding:9px;background:#fff}.calendar strong{background:#dde8ef}.day{min-height:80px}.day b,.day span{display:block}.day span{font-size:14px}.day b{color:#8b3e24}table{width:100%;min-width:500px;border-collapse:collapse;background:white}th,td{text-align:left;padding:8px;border-bottom:1px solid #d6dfe7}th{background:#dde8ef}label{display:inline-block;margin:0 12px 12px 0}small{display:block;margin-top:8px}.swap{color:#8b3e24;font-weight:600;line-height:1.45}.day span+span{margin-top:5px}details{margin-top:5px;font-size:14px}summary{cursor:pointer}details p{margin:5px 0;color:#324b60}
-.weekday{--day-bg:#e7efff;--day-ink:#244c86;--day-line:#5a82c1}.friday{--day-bg:#dff3ea;--day-ink:#155840;--day-line:#39856b}.weekend{--day-bg:#ffe9df;--day-ink:#8a3b24;--day-line:#bd6b50}.holiday{--day-bg:#fee2e2;--day-ink:#b91c1c;--day-line:#dc2626}.calendar .day.holiday{box-shadow:inset 0 0 0 2px var(--day-line)}.calendar strong[class],.calendar .day[class] b,.scroll th[class]{background:var(--day-bg);color:var(--day-ink)}.calendar strong[class],.scroll th[class]{border-bottom:3px solid var(--day-line)}.calendar .day[class] b{border-radius:5px;padding:2px 6px;margin-bottom:5px}.scroll td[class]{background:var(--day-bg)}
-.holiday-name{color:#b91c1c;font-weight:600;overflow-wrap:anywhere}.calendar .day.holiday b{font-size:14px}
-.calendar .day .person{display:flex;align-items:flex-start;gap:4px;line-height:1.3}.calendar .day .person i{font-style:normal;flex:none}.calendar .day .person-name{display:inline-block;white-space:nowrap;line-height:1.3}
-.roster-notice{background:#fff;border:1px solid #d6dfe7;border-left:4px solid #7651bd;border-radius:8px;padding:12px 16px;margin:14px 0}.roster-notice h3{margin:0 0 7px;font-size:16px}.roster-notice .upcoming{margin:12px 0 5px}.roster-notice p{margin:0;font-size:14px;line-height:1.6}.roster-notice ul{margin:0;padding-left:20px;line-height:1.6;font-size:14px}.new-duty{color:#7c3aed;font-weight:700}.last-duty{color:#dc2626;font-weight:700}.normal-duty{color:#111111}
-.rule-duty{color:#805b00;background:#ffed8a;font-weight:700;border-radius:4px;padding:0 2px}
-.calendar .swap-day{box-shadow:inset 0 0 0 2px #087f8c}.calendar .swap-tag{display:block;margin-top:5px;padding:2px 4px;background:#e1f5f5;color:#075d66;border-radius:4px;font-size:11px;font-weight:700;white-space:normal}.calendar .prior-swap{background:#f4f9fa}.calendar .prior-swap b{font-size:13px}
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>우리들의 차례표</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#182e48">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="차례표">
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F0F2F5;
+  --text: #111214;
+  --quiet: #5C626B;
+  --faint: #8E95A0;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --line: #E4E7EC;
 
-.rest-wrap{background:#fff9ed;border:1px solid #f2dfbe;border-radius:16px;padding:16px;margin-top:14px}.rest-wrap h2{margin:0 0 6px;color:#604a36}.rest-wrap p{margin:6px 0 13px;font-size:14px;line-height:1.6}.rest-calendar{min-width:660px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;background:transparent}.rest-calendar>strong{text-align:center;padding:7px;border-radius:10px;font-size:14px;background:var(--day-bg);color:var(--day-ink)}.rest-cell{min-height:126px;background:white;border:1px solid #efdfce;border-radius:10px;padding:6px;min-width:0}.rest-cell.other-month{background:#f6f4ef;border-style:dashed}.rest-cell .date-number{display:block;color:var(--day-ink);font-size:14px;margin-bottom:5px;padding:2px 5px;border-radius:5px;background:var(--day-bg)}.rest-cell.holiday .date-number{color:#b91c1c}.rest-lane,.leave-lane{padding:5px;border-radius:7px;margin-top:5px;min-height:42px}.rest-lane{background:#e3f6ee;color:#205f4c}.leave-lane{background:#ffeaf2;color:#994668}.lane-title{font-size:11px;font-weight:700;display:block;margin-bottom:3px}.rest-entry{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 4px;font-size:13px;line-height:1.4;padding:2px 0}.rest-entry+.rest-entry{border-top:1px dashed #a8d4c1}.rest-entry small{margin:0;color:#517267;font-size:10px}.rest-name{font-weight:650;white-space:nowrap;display:inline-block}.rest-empty{font-size:12px;opacity:.65}.rest-key{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rest-key span{background:#fff;border:1px solid #efdfce;border-radius:999px;padding:5px 9px;font-size:12px;color:#604a36}.rest-wrap .scroll{padding-bottom:5px}@media(max-width:600px){.rest-wrap{padding:9px}.rest-calendar{min-width:630px;gap:3px}.rest-cell{padding:4px}.rest-entry{font-size:12px}}
-</style>
-<header><h1>우리들의 차례표</h1><small>2027년 1월 · 가칭 · 새로운 차례</small></header><main><nav><button data-view="jan">2027년 1월</button><button data-view="rest">☁️ 포근쉼터</button><button data-view="janOrder">2027 팀별 차례</button><button data-view="janAnalysis">1월 한눈에 보기</button><button data-view="holidays">2027 공휴일</button></nav><section id="content"></section></main>
-<script>
-const days=['일','월','화','수','목','금','토'];
-const dayColors=['weekend','weekday','weekday','weekday','weekday','friday','weekend'];
-function table(labels,rows,colors=[]){return '<div class="scroll"><table><thead><tr>'+labels.map((x,i)=>'<th'+(colors[i]?' class="'+colors[i]+'"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((x,i)=>'<td'+(colors[i]?' class="'+colors[i]+'"':'')+'>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
-const content=document.getElementById('content');let view='jan';
-// 2027 January: public aliases only, independent weekday / Friday / weekend queues.
-const janTeams=[["빅보스","필립","치킨까스","완두콩","모남","우사기","째째","랄랄","인간변기","뽀삐","창외","은요미","초신성","도련님","생선까스","바큰","준희맘","겨울나무","서준빠","와포"],["철강","필교","카니","서감","퇴근요정","아중","신","치즈까스","고메","GTA","블랙스완","여름삼촌","패션러너","공주","돈까스","앞길","백설기","통벽"]];
-const dayRestrictions=[{}, {"치즈까스":[5,6]}];
-const isAllowed=(name,team,w)=>!dayRestrictions[team][name]||dayRestrictions[team][name].includes(w);
-const janOrder=(r,g)=>{const list=g===1?[...janTeams[r]].reverse():[...janTeams[r]];return list.filter(n=>g===0?[1,2,3,4].some(w=>isAllowed(n,r,w)):g===1?isAllowed(n,r,5):[0,1,2,3,4,5,6].some(w=>isAllowed(n,r,w)))};
-// Each newcomer can enter each independent rotation on a designated date.
-const firstTurnDates=[{"빅보스":{"0":"2027-01-21","1":"2027-01-08","2":"2027-01-16"}},{}];
-const trainingAbsences=[{}, {"통벽":["2027-01-03","2027-01-17"]}];
-function isAbsent(name,team,date){const period=trainingAbsences[team][name];return !!period&&date>=period[0]&&date<=period[1];}
-const absenceAdjustedDays=new Set();
-const janRemaining=janTeams.map((_,r)=>[0,1,2].map(g=>janOrder(r,g).filter(n=>!firstTurnDates[r][n]?.[g])));
-function nextAlias(team,g,w,date){const q=janRemaining[team][g];const intro=Object.keys(firstTurnDates[team]).find(n=>firstTurnDates[team][n][g]===date&&isAllowed(n,team,w));if(intro){if(!q.includes(intro))q.push(intro);return intro;}for(let attempt=0;attempt<q.length;attempt++){const i=q.findIndex(n=>isAllowed(n,team,w));if(i===-1)return '미정';const n=q.splice(i,1)[0];q.push(n);if(isAbsent(n,team,date)){absenceAdjustedDays.add(date);continue;}return n;}return '미정';}
-const baseJanRows=Array.from({length:31},(_,i)=>{const d=i+1,w=new Date(2027,0,d).getDay(),holiday=d===1,g=holiday||w===0||w===6?2:w===5?1:0;return {d,w,g,holiday,people:janTeams.map((_,r)=>nextAlias(r,g,w,'2027-01-'+String(d).padStart(2,'0')))}});
-const moonSwaps={3:"퇴근요정",6:"앞길",7:"고메",10:"카니",11:"공주",14:"서감",25:"퇴근요정",27:"카니"};
-const moonSwapDates={3:"1/10",6:"1/27",7:"1/14",10:"1/3",11:"1/25",14:"1/7",25:"1/11",27:"1/6"};
-const sunSwapDates={10:"12/27 교대 이력 · 1/23 맞교대",23:"1/10 맞교대",28:"11/24 교대 반영"};
-const janRows=baseJanRows.map(x=>({...x,people:[x.d===10?"랄랄":x.d===23?"와포":x.d===28?"바큰":x.people[0],moonSwaps[x.d]||x.people[1]]}));
-const publishedOrder=(r,g)=>[...new Set([...baseJanRows.filter(x=>x.g===g).map(x=>x.people[r]),...janRemaining[r][g]])];
-function ruleAlias(name,team){return dayRestrictions[team][name]?'<span class="rule-duty">'+name+'</span>':name;}
+  --weekday-bg: #EBF2FF;
+  --weekday-ink: #1E427A;
+  --friday-bg: #E5F5EE;
+  --friday-ink: #14533C;
+  --weekend-bg: #FFEEE6;
+  --weekend-ink: #8A351E;
+  --holiday-bg: #FEE4E2;
+  --holiday-ink: #B42318;
 
-// Register alias and effective dates only after the roster change is confirmed.
-// Each team has its own alias/date map; ISO date strings are YYYY-MM-DD.
-const rosterChanges={newcomers:[{"빅보스":"2027-01-08"},{}],departures:[{},{}]};
-const scheduleRecords=janRows.map(x=>({...x,date:'2027-01-'+String(x.d).padStart(2,'0')})); // append published months here
-function dutyStatus(name,team,group,date,records=scheduleRecords,changes=rosterChanges){
- if(changes.departures[team][name]===date)return 'last-duty';
- const start=changes.newcomers[team][name];
- if(start&&date>=start&&!records.some(x=>x.g===group&&x.people[team]===name&&x.date>=start&&x.date<date))return 'new-duty';
- return dayRestrictions[team][name]?'rule-duty':'normal-duty';
+  --new-ink: #6D28D9;
+  --new-bg: #F3E8FF;
+  --last-ink: #C92A2A;
+  --rule-ink: #7A4F01;
+  --rule-bg: #FEF08A;
+  --swap-ink: #0B5E68;
+  --swap-bg: #E0F5F5;
+
+  --rest-bg: #E6F6EF;
+  --rest-ink: #14533C;
+  --leave-bg: #FDEBF1;
+  --leave-ink: #8A2C52;
+  --hl-ring: #2563EB;
+  --hl-bg: #DBEAFE;
+  --hl-ink: #1E3A8A;
+  --shadow: 0 8px 28px rgb(0 0 0 / .14);
 }
-const janGroups=['월~목','금요일','토~일·공휴일'];
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .08);
+    --text: #F4F5F7;
+    --quiet: #B0B5C0;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --line: rgb(255 255 255 / .1);
 
-const holidays2027={"1-1":"신정","2-6":"설 연휴","2-7":"설날","2-8":"설 연휴","2-9":"설날 대체공휴일","3-1":"삼일절","5-1":"노동절","5-3":"노동절 대체공휴일","5-5":"어린이날","5-13":"부처님오신날","6-6":"현충일","7-17":"제헌절","7-19":"제헌절 대체공휴일","8-15":"광복절","8-16":"광복절 대체공휴일","9-14":"추석 연휴","9-15":"추석","9-16":"추석 연휴","10-3":"개천절","10-4":"개천절 대체공휴일","10-9":"한글날","10-11":"한글날 대체공휴일","12-25":"성탄절","12-27":"성탄절 대체공휴일"};
-let holidayMonth=1;
-function showHolidays(){
- const m=holidayMonth,first=new Date(2027,m-1,1).getDay(),last=new Date(2027,m,0).getDate();
- const monthOptions=Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'월</option>').join('');
- const cells=Array.from({length:last},(_,i)=>{const d=i+1,w=new Date(2027,m-1,d).getDay(),name=holidays2027[m+'-'+d];return '<div class="day '+(name?'holiday':dayColors[w])+'"><b>'+d+'</b>'+(name?'<span class="holiday-name">'+name+'</span>':'')+'</div>'}).join('');
- const list=Object.entries(holidays2027).map(([key,name])=>{const [month,day]=key.split('-');return [month+'/'+day+' ('+days[new Date(2027,+month-1,+day).getDay()]+')',name]});
- content.innerHTML='<h2>2027년 공휴일 달력</h2><p>공휴일·대체공휴일은 빨간색으로 표시합니다. 공휴일은 토~일과 같은 순방향으로 운영합니다.</p><label>월 <select id="holidayMonth">'+monthOptions+'</select></label><div class="scroll"><div class="calendar">'+days.map((d,w)=>'<strong class="'+dayColors[w]+'">'+d+'</strong>').join('')+'<div></div>'.repeat(first)+cells+'</div></div><p>2~12월 차례는 월별 확정 후 게시합니다.</p><h3>연간 공휴일 24일</h3>'+table(['날짜','공휴일'],list)+'<p><small>출처: <a href="https://astro.kasi.re.kr/life/post/calendarData?year=2027" target="_blank" rel="noopener">한국천문연구원 2027년 달력자료</a> (임시공휴일은 추후 지정 시 변경 가능)</small></p>';
- const select=document.getElementById('holidayMonth');select.value=m;select.onchange=()=>{holidayMonth=+select.value;showHolidays();document.getElementById('holidayMonth').focus()};
-}
-let janRole=0;
-function janTeamSelect(){return '<label>팀 <select id="janRole"><option value="0">햇살팀</option><option value="1">달빛팀</option></select></label>'}
-function bindJanTeam(){const s=document.getElementById('janRole');s.value=janRole;s.onchange=()=>{janRole=+s.value;showCurrent();document.getElementById('janRole').focus()}}
+    --weekday-bg: #1B2942;
+    --weekday-ink: #A8C7FA;
+    --friday-bg: #163026;
+    --friday-ink: #86E0B8;
+    --weekend-bg: #36221B;
+    --weekend-ink: #F9B59E;
+    --holiday-bg: #3D1C1E;
+    --holiday-ink: #FCA5A5;
 
-// Rest dates use the final published duty assignee, including exchanges.
-// Vacation entries: {name:'alias',start:'YYYY-MM-DD',end:'YYYY-MM-DD',team:0, 1 or null}.
-const vacationRecords=[{"name":"뽀삐","start":"2027-01-01","end":"2027-01-04","team":0},{"name":"뽀삐","start":"2027-01-30","end":"2027-01-31","team":0},{"name":"준희맘","start":"2027-01-15","end":"2027-01-17","team":0},{"name":"와포","start":"2027-01-30","end":"2027-01-31","team":0},{"name":"패션러너","start":"2027-01-18","end":"2027-01-18","team":1},{"name":"완두콩","start":"2027-01-09","end":"2027-01-10","team":0},{"name":"우사기","start":"2027-01-16","end":"2027-01-16","team":0},{"name":"우사기","start":"2027-01-23","end":"2027-01-23","team":0},{"name":"도련님","start":"2027-01-02","end":"2027-01-04","team":0},{"name":"째째","start":"2027-01-01","end":"2027-01-03","team":0},{"name":"째째","start":"2027-01-30","end":"2027-01-31","team":0},{"name":"은요미","start":"2027-01-08","end":"2027-01-10","team":0},{"name":"블랙스완","start":"2027-01-04","end":"2027-01-06","team":1},{"name":"인간변기","start":"2027-01-01","end":"2027-01-03","team":0},{"name":"아중","start":"2027-01-06","end":"2027-01-10","team":1},{"name":"앞길","start":"2027-01-01","end":"2027-01-01","team":1},{"name":"카니","start":"2027-01-04","end":"2027-01-08","team":1},{"name":"카니","start":"2027-01-23","end":"2027-01-23","team":1},{"name":"신","start":"2027-01-01","end":"2027-01-03","team":1},{"name":"서감","start":"2027-01-07","end":"2027-01-08","team":1},{"name":"서준빠","start":"2027-01-01","end":"2027-01-02","team":0},{"name":"퇴근요정","start":"2027-01-23","end":"2027-01-24","team":1},{"name":"철강","start":"2027-01-06","end":"2027-01-06","team":1},{"name":"주임","start":"2027-01-16","end":"2027-01-17","team":null},{"name":"인부","start":"2027-01-16","end":"2027-01-20","team":null},{"name":"급식","start":"2027-01-15","end":"2027-01-17","team":null},{"name":"급식","start":"2027-01-22","end":"2027-01-22","team":null},{"name":"진라면","start":"2027-01-07","end":"2027-01-08","team":null},{"name":"빠삐용","start":"2027-01-07","end":"2027-01-11","team":null},{"name":"레이","start":"2027-01-10","end":"2027-01-11","team":null}];
-const restOffset=[1,1,1,1,1,4,2];
-// Public holidays take precedence over the weekday rule; next week starts Monday.
-const holidayRestOffset=[2,8,7,6,5,4,3];
-// Add confirmed Monday combat rest dates as YYYY-MM-DD.
-const combatRestMondays=new Set([]);
-function dutyRestOffset(record,target){const weekday=target.getDay();if([5,6,0].includes(weekday)){const monday=new Date(target);monday.setDate(monday.getDate()+((8-weekday)%7));if(combatRestMondays.has(restDateKey(monday)))return ((8-weekday)%7)+2;}return (record.holiday||(target.getFullYear()===2027&&holidays2027[(target.getMonth()+1)+'-'+target.getDate()])?holidayRestOffset:restOffset)[weekday];}
-function restDateKey(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')}
-function restLabel(name){const chars=Array.from(name);return chars.length===4?chars.slice(0,2).join('')+'<br>'+chars.slice(2).join(''):name;}
-function showRestCalendar(){
- const restByDate={};
- scheduleRecords.forEach(record=>{const [y,m,d]=record.date.split('-').map(Number),target=new Date(y,m-1,d),offset=dutyRestOffset(record,target);target.setDate(target.getDate()+offset);const key=restDateKey(target);record.people.forEach((name,team)=>{if(name==='미정')return;(restByDate[key]??=[]).push({name,team,source:m+'/'+d});});});
- const first=new Date(2027,0,1).getDay(),monthEnd=new Date(2027,1,0),spill=Object.keys(restByDate).filter(k=>k.startsWith('2027-02-')).sort().at(-1),end=spill?new Date(2027,1,+spill.slice(-2)):monthEnd;
- const count=Math.round((Date.UTC(end.getFullYear(),end.getMonth(),end.getDate())-Date.UTC(2027,0,1))/86400000)+1;
- const cells=Array.from({length:count},(_,i)=>{const date=new Date(2027,0,i+1),key=restDateKey(date),m=date.getMonth()+1,d=date.getDate(),holiday=holidays2027[m+'-'+d],rest=restByDate[key]||[],vacations=vacationRecords.filter(v=>v.start<=key&&key<=v.end),entry=(v,source)=>'<div class="rest-entry"><span aria-hidden="true">'+(v.team===0?'☀️':v.team===1?'🌙':'🎈')+'</span><span class="rest-name" aria-label="'+v.name+'">'+restLabel(v.name)+'</span>'+(source?'<small>('+source+' 차례)</small>':'')+'</div>';return '<div class="rest-cell '+(holiday?'holiday':dayColors[date.getDay()])+(m!==1?' other-month':'')+'" data-rest-date="'+key+'"><b class="date-number">'+(m!==1?m+'/':'')+d+(holiday?' '+holiday:'')+'</b><div class="rest-lane"><span class="lane-title">🛌 꿀잠시간 (휴식)</span>'+(rest.length?rest.map(v=>entry(v,v.source)).join(''):'<span class="rest-empty">—</span>')+'</div><div class="leave-lane"><span class="lane-title">🎈 소풍날</span>'+(vacations.length?vacations.map(v=>entry(v,'')).join(''):'<span class="rest-empty">—</span>')+'</div></div>';}).join('');
- content.innerHTML='<section class="rest-wrap"><h2>☁️ 포근쉼터 · 2027년 1월</h2><p>차례를 마친 친구들의 꿀잠시간과 소풍날을 한눈에 봐요!</p><aside class="roster-notice" aria-label="포근쉼터 공지사항"><h3>💌 포근쉼터 알림장 · 꿀잠 약속</h3><div class="rest-key"><span>🌷 월~목 차례 → 다음 날 꿀잠</span><span>🌼 토·일 차례 → 다음 월요일 꿀잠</span><span>🍓 금·빨간 날 차례 → 다음 주 화요일 꿀잠</span><span>🔋 월요일 충전데이 → 앞선 금·토·일 친구 모두 수요일 꿀잠!</span></div><p>☀️ 햇살팀 친구들 · 🌙 달빛팀 친구들 · 🎈 소풍만 등록된 친구들, 괄호 속 날짜는 차례를 맡았던 날이에요.</p><p>🍓 빨간 날(공휴일)에는 요일 약속보다 빨간 날 약속이 먼저예요. 충전데이 약속은 가장 먼저 지켜요!</p><p>🧸 1월 마지막 차례 친구들의 2월 꿀잠시간도 챙겨뒀어요. 확인된 1월 소풍날은 달력에 적어뒀어요. 바뀌는 소풍날과 충전데이는 알림장에 알려줄게요!</p></aside><div class="scroll"><div class="rest-calendar">'+days.map((d,w)=>'<strong class="'+dayColors[w]+'">'+d+'</strong>').join('')+'<div></div>'.repeat(first)+cells+'<div></div>'.repeat((7-(first+count)%7)%7)+'</div></div></section>';
-}
-function showCurrent(){
- document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
- if(view==='rest'){showRestCalendar();return;}
- if(view==='holidays'){showHolidays();return;}
- if(view==='jan'){
- content.innerHTML='<h2>2027년 1월 차례표</h2><aside class="roster-notice" aria-label="공지사항"><h3>📢 공지사항 · 인원 변동 표시 기준</h3><ul><li><strong class="new-duty">보라색</strong> : 신규 투입 인원은 월~목, 금요일, 토~일·공휴일 각각의 첫 차례에만 적용합니다. 각 유형별 두 번째 차례부터는 검은색으로 표시합니다. 신규 친구는 지정된 첫 차례에 기존 순번 사이로 들어오며 기존 친구의 순서는 유지합니다. 햇살팀 빅보스의 첫 차례는 1월 8일(금), 16일(토), 21일(목)입니다.</li><li><strong class="last-duty">빨간색</strong> : 제외 예정 인원의 마지막 차례를 표시합니다. 대상자는 추후 확정 후 반영합니다.</li><li><strong class="rule-duty">노란색</strong> : 별도 차례 규칙이 있는 친구입니다. <strong class="rule-duty">치즈까스</strong>는 금·토요일에만 차례가 오며, 그 외 요일에 순번이 오면 가능한 날까지 보류합니다.</li></ul><h3 class="upcoming">차례 교대</h3><p>12월 27일(일) 와포 ↔ 1월 10일(일) 우사기 맞교대 이력: 12월 27일 우사기, 1월 10일 와포로 변경 후 추가 맞교대를 반영했습니다.</p><p>☀️ 1월 10일(일) 와포 ↔ 1월 23일(토) 랄랄 맞교대: 1월 10일 랄랄, 1월 23일 와포</p><p>🌙 1월 3일(일) 카니 ↔ 1월 10일(일) 퇴근요정 맞교대</p><p>🌙 1월 6일(수) 카니 ↔ 1월 27일(수) 앞길 맞교대</p><p>🌙 1월 7일(목) 서감 ↔ 1월 14일(목) 고메 맞교대</p><p>🌙 1월 11일(월) 퇴근요정 ↔ 1월 25일(월) 공주 맞교대</p><p>☀️ 1월 28일(목) 은요미 → 바큰 (11월 24일 교대 건 반영)</p><p>🌙 통벽: 1월 3~17일 배움여행 열외, 해당 차례를 건너뛰고 다음 순번으로 진행합니다.</p><h3 class="upcoming">향후 예정 사항</h3><p>⛄ 눈꽃놀이터 : 관련 일정에 따라 차례표가 변경될 예정입니다. 세부 일정은 추후 공지합니다.</p></aside><p>☀️ 윗줄은 햇살팀, 🌙 아랫줄은 달빛팀입니다. 1월부터 새 순번을 적용하며 가칭만 표시합니다.</p><p><b>월~목</b> 순방향 · <b>금요일</b> 역방향 · <b>토~일·공휴일</b> 순방향 (각각 독립 순환)</p><div class="scroll"><div class="calendar">'+days.map((d,w)=>'<strong class="'+dayColors[w]+'">'+d+'</strong>').join('')+'<div class="day weekend prior-swap swap-day"><b>12/27 (일)</b><span class="person"><i aria-hidden="true">☀️</i><span class="person-name normal-duty" aria-label="우사기">우사기</span></span><span class="swap-tag">↔ 1/10 맞교대</span></div>'+'<div></div>'.repeat(janRows[0].w-1)+janRows.map(x=>'<div class="day '+(x.holiday?'holiday':dayColors[x.w])+(sunSwapDates[x.d]||moonSwapDates[x.d]||absenceAdjustedDays.has('2027-01-'+String(x.d).padStart(2,'0'))?' swap-day':'')+'"><b>'+x.d+(x.holiday?' '+holidays2027['1-'+x.d]+' · 공휴일':'')+'</b>'+x.people.map((n,r)=>{const chars=Array.from(n),label=chars.length===4?chars.slice(0,2).join('')+'<br>'+chars.slice(2).join(''):n;return '<span class="person"><i aria-hidden="true">'+(r===0?'☀️':'🌙')+'</i><span class="person-name '+dutyStatus(n,r,x.g,'2027-01-'+String(x.d).padStart(2,'0'))+'" aria-label="'+n+'">'+label+'</span></span>'}).join('')+(sunSwapDates[x.d]?'<span class="swap-tag">☀️ '+sunSwapDates[x.d]+'</span>':'')+(moonSwapDates[x.d]?'<span class="swap-tag">🌙 '+moonSwapDates[x.d]+' 맞교대</span>':'')+(absenceAdjustedDays.has('2027-01-'+String(x.d).padStart(2,'0'))?'<span class="swap-tag">🌙 통벽 열외 · 다음 순번</span>':'')+'</div>').join('')+'</div></div>';return;
- }
- if(view==='janOrder'){
- const list=janTeams[janRole],forward=publishedOrder(janRole,0),rev=publishedOrder(janRole,1),weekend=publishedOrder(janRole,2);
- content.innerHTML='<h2>2027년 팀별 차례</h2><p>신규 친구는 지정한 첫 차례에 끼워 넣으며, 기존 친구는 2026년 맡은 횟수가 적은 사람부터 순방향에 배치하고, 동일 횟수는 기존 평일 순번을 우선합니다. 공휴일을 제외한 금요일은 역순으로 운영합니다. 노란색 친구는 허용된 요일에만 배정합니다.</p>'+janTeamSelect()+table(['순번','월~목','금요일','토~일·공휴일'],list.map((n,i)=>[i+1,ruleAlias(forward[i]||'—',janRole),ruleAlias(rev[i]||'—',janRole),ruleAlias(weekend[i]||'—',janRole)]),['','weekday','friday','weekend']);bindJanTeam();return;
- }
- const list=janTeams[janRole];
- const stats=list.map((n,i)=>{const mine=janRows.filter(x=>x.people[janRole]===n);return [i+1,ruleAlias(n,janRole),mine.length,...janGroups.map((_,g)=>mine.filter(x=>x.g===g).length)]});
- const next=janGroups.map((label,g)=>{const rows=janRows.filter(x=>x.g===g),last=rows.at(-1),queue=janRemaining[janRole][g];return [label,rows.length,last?'1/'+last.d:'—',ruleAlias(last?.people[janRole]||'—',janRole),ruleAlias(queue.find(n=>isAllowed(n,janRole,[1,5,6][g]))||'—',janRole)]});
- content.innerHTML='<h2>2027년 1월 한눈에 보기</h2>'+janTeamSelect()+'<p>예정 차례 31건 · 가나다순 대신 확정 순번으로 표시합니다.</p>'+table(['구분','1월 횟수','최근 차례','마지막 친구','다음 차례'],next)+'<h3>개인별 예정 횟수</h3>'+table(['순번','가칭','합계','월~목','금요일','토~일·공휴일'],stats,['','','','weekday','friday','weekend']);bindJanTeam();
-}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;showCurrent()});view='jan';showCurrent();
+    --new-ink: #D8B4FE;
+    --new-bg: #321F4A;
+    --last-ink: #FCA5A5;
+    --rule-ink: #FDE047;
+    --rule-bg: #3F3308;
+    --swap-ink: #7DD3DC;
+    --swap-bg: #11353A;
 
-// Display the latest commit that changed this schedule, in Korea time.
-const updateLine = document.createElement('small');
-const updateTime = document.createElement('time');
-updateTime.dateTime = '2026-12-23';
-updateTime.textContent = '2026년 12월 23일';
-updateLine.append('최종 업데이트 ', updateTime, ' (한국시간)');
-document.querySelector('header').append(updateLine);
-
-async function showLatestScheduleUpdate() {
-  try {
-    const url = 'https://api.github.com/repos/jeongdongjin-1/jeongdongjin-1.github.io/commits?path=scene1%2Findex.html&sha=main&per_page=1';
-    const response = await fetch(url);
-    if (!response.ok) return;
-    const [latest] = await response.json();
-    const timestamp = latest?.commit?.committer?.date;
-    if (!timestamp || Number.isNaN(Date.parse(timestamp))) return;
-    updateTime.dateTime = timestamp;
-    updateTime.textContent = new Intl.DateTimeFormat('ko-KR', {
-      timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short'
-    }).format(new Date(timestamp));
-  } catch {
-    // Keep the published date visible when GitHub cannot be reached.
+    --rest-bg: #152D24;
+    --rest-ink: #8CE0BD;
+    --leave-bg: #381C28;
+    --leave-ink: #F9A8C9;
+    --hl-ring: #60A5FA;
+    --hl-bg: #1E3A5F;
+    --hl-ink: #DBEAFE;
+    --shadow: 0 12px 32px rgb(0 0 0 / .45);
   }
 }
-showLatestScheduleUpdate();
 
-// Use a separate counter for each calendar day in Korea.
-const dateParts = new Intl.DateTimeFormat('en', {
-  timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
-}).formatToParts(new Date());
-const dateValues = Object.fromEntries(dateParts.map(({type, value}) => [type, value]));
-const dateKey = [dateValues.year, dateValues.month, dateValues.day].join('-');
-const visitLine = document.createElement('small');
-const visitBadge = document.createElement('img');
-visitBadge.alt = '오늘 접속 횟수';
-visitBadge.height = 20;
-visitBadge.style.display = 'block';
-visitBadge.referrerPolicy = 'no-referrer';
-visitBadge.addEventListener('error', () => {
-  visitLine.textContent = '오늘 접속 횟수 · 집계 확인 불가';
-}, {once: true});
-visitLine.append(visitBadge);
-document.querySelector('header').append(visitLine);
-const counterUrl = new URL('https://hits.sh/jeongdongjin-1.github.io/scene1/daily/' + dateKey + '.svg');
-counterUrl.searchParams.set('label', '오늘 접속 횟수');
-counterUrl.searchParams.set('color', '007c70');
-visitBadge.src = counterUrl.href;
-</script></html>
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+
+.app {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 14px 14px 0;
+}
+@media (min-width: 720px) {
+  .app { padding: 20px 24px 0; }
+}
+
+/* Header */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+.top h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.top .sub {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+/* Navigation Tabs */
+.nav-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0 8px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.nav-strip::-webkit-scrollbar { display: none; }
+.nav-btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--quiet);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 150ms ease-out, color 150ms ease-out;
+}
+.nav-btn:active { transform: scale(.97); }
+.nav-btn[aria-pressed="true"] {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+/* Filter bar */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0 12px;
+}
+.control-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+.control-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--quiet);
+  flex: none;
+}
+select, input[type="search"] {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+}
+select:focus, input[type="search"]:focus {
+  box-shadow: 0 0 0 2px var(--key);
+}
+.select-box {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 120px;
+}
+.select-box select { padding-right: 32px; }
+.select-box::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid var(--quiet);
+  border-bottom: 2px solid var(--quiet);
+  transform: translateY(-65%) rotate(45deg);
+  pointer-events: none;
+}
+.clear-btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.clear-btn:active { transform: scale(.97); }
+
+/* Cards */
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 14px;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+@media (min-width: 720px) {
+  .card { padding: 18px; }
+}
+.card h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.card h3 {
+  margin: 14px 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.card p {
+  margin: 4px 0;
+  font-size: 14px;
+  color: var(--quiet);
+}
+
+/* Collapsible notice */
+details.notice {
+  background: var(--card);
+  border-radius: 16px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+details.notice summary {
+  list-style: none;
+  min-height: 48px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+details.notice summary::-webkit-details-marker { display: none; }
+details.notice summary .hint {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--quiet);
+}
+details.notice .notice-body {
+  padding: 0 16px 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--quiet);
+}
+details.notice .notice-body ul {
+  margin: 4px 0 10px;
+  padding-left: 18px;
+}
+details.notice .notice-body li { margin-bottom: 4px; }
+details.notice .notice-body p { margin: 4px 0; color: var(--text); font-size: 13.5px; }
+details.notice .notice-body h4 {
+  margin: 12px 0 5px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Chips / badges */
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 600;
+}
+.new-duty { color: var(--new-ink); font-weight: 700; }
+.last-duty { color: var(--last-ink); font-weight: 700; }
+.normal-duty { color: var(--text); }
+.rule-duty {
+  color: var(--rule-ink);
+  background: var(--rule-bg);
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+/* Scrollable grid wrapper */
+.scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+  min-width: 0;
+}
+
+/* Day tone helpers */
+.weekday { --day-bg: var(--weekday-bg); --day-ink: var(--weekday-ink); }
+.friday  { --day-bg: var(--friday-bg);  --day-ink: var(--friday-ink); }
+.weekend { --day-bg: var(--weekend-bg); --day-ink: var(--weekend-ink); }
+.holiday { --day-bg: var(--holiday-bg); --day-ink: var(--holiday-ink); }
+
+/* Roster Calendar */
+.calendar {
+  min-width: 560px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.calendar .dow {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 4px;
+  border-radius: 10px;
+  background: var(--day-bg);
+  color: var(--day-ink);
+}
+.day {
+  min-height: 92px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--fill);
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  cursor: pointer;
+  transition: transform 120ms ease-out, opacity 150ms ease-out;
+}
+.day:active { transform: scale(.97); }
+.day.empty {
+  background: transparent;
+  cursor: default;
+}
+.day.holiday {
+  box-shadow: inset 0 0 0 2px var(--holiday-ink);
+}
+.day.swap-day {
+  box-shadow: inset 0 0 0 2px var(--swap-ink);
+}
+.day.prior-swap {
+  opacity: .92;
+}
+.day.selected {
+  box-shadow: inset 0 0 0 2.5px var(--key);
+}
+.day.dimmed {
+  opacity: .35;
+}
+.day.matched {
+  box-shadow: inset 0 0 0 2.5px var(--hl-ring);
+  background: var(--hl-bg);
+}
+.day .dnum {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--day-bg);
+  color: var(--day-ink);
+  margin-bottom: 2px;
+  line-height: 1.3;
+}
+.day .person {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+.day .person i {
+  font-style: normal;
+  flex: none;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.day .person-name {
+  display: inline-block;
+  font-weight: 600;
+}
+.day .person-name.hit {
+  background: var(--hl-ring);
+  color: #FFFFFF;
+  border-radius: 4px;
+  padding: 0 3px;
+}
+.day .swap-tag {
+  display: block;
+  margin-top: auto;
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: var(--swap-bg);
+  color: var(--swap-ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.holiday-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--holiday-ink);
+  line-height: 1.3;
+}
+
+/* Detail panel for tapped date */
+.day-detail {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+  display: none;
+}
+.day-detail.open { display: block; }
+.day-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.day-detail-head strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.detail-box {
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+}
+.detail-box .lbl {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--quiet);
+  margin-bottom: 3px;
+}
+.detail-box .val {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Rest calendar (포근쉼터) */
+.rest-calendar {
+  min-width: 660px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.rest-calendar .dow {
+  text-align: center;
+  padding: 7px 4px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--day-bg);
+  color: var(--day-ink);
+}
+.rest-cell {
+  min-height: 120px;
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 6px;
+  min-width: 0;
+}
+.rest-cell.other-month {
+  opacity: .72;
+}
+.rest-cell.dimmed { opacity: .32; }
+.rest-cell.matched {
+  box-shadow: inset 0 0 0 2px var(--hl-ring);
+}
+.rest-cell .date-number {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--day-bg);
+  color: var(--day-ink);
+  margin-bottom: 5px;
+}
+.rest-lane, .leave-lane {
+  padding: 5px 6px;
+  border-radius: 8px;
+  margin-top: 4px;
+  min-height: 38px;
+}
+.rest-lane { background: var(--rest-bg); color: var(--rest-ink); }
+.leave-lane { background: var(--leave-bg); color: var(--leave-ink); }
+.lane-title {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.rest-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 4px;
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 2px 0;
+}
+.rest-entry small {
+  font-size: 10px;
+  opacity: .8;
+}
+.rest-name { font-weight: 700; white-space: nowrap; }
+.rest-name.hit {
+  background: var(--hl-ring);
+  color: #FFFFFF;
+  border-radius: 4px;
+  padding: 0 3px;
+}
+.rest-empty { font-size: 11px; opacity: .6; }
+
+/* Tables */
+table {
+  width: 100%;
+  min-width: 440px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th, td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+}
+tr:last-child td { border-bottom: 0; }
+th {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--quiet);
+}
+th[class] {
+  background: var(--day-bg);
+  color: var(--day-ink);
+  border-bottom: 0;
+}
+th:first-child { border-radius: 8px 0 0 8px; }
+th:last-child { border-radius: 0 8px 8px 0; }
+td[class] {
+  background: var(--day-bg);
+  color: var(--day-ink);
+}
+tr.row-hit td {
+  background: var(--hl-bg) !important;
+  color: var(--hl-ink) !important;
+  font-weight: 700;
+}
+.num { text-align: right; }
+
+.source-link {
+  color: var(--quiet);
+  text-decoration: underline;
+}
+.footer-meta {
+  text-align: center;
+  font-size: 12px;
+  color: var(--faint);
+  margin-top: 12px;
+  line-height: 1.5;
+}
+.my-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.stat-chip {
+  background: var(--hl-bg);
+  color: var(--hl-ink);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>우리들의 차례표</h1>
+      <p class="sub">2027년 1월 · 가칭 · 새로운 차례</p>
+    </div>
+  </header>
+
+  <nav class="nav-strip" aria-label="보기 선택">
+    <button class="nav-btn" data-view="jan" aria-pressed="true">2027년 1월</button>
+    <button class="nav-btn" data-view="rest" aria-pressed="false">☁️ 포근쉼터</button>
+    <button class="nav-btn" data-view="janOrder" aria-pressed="false">팀별 차례</button>
+    <button class="nav-btn" data-view="janAnalysis" aria-pressed="false">한눈에 보기</button>
+    <button class="nav-btn" data-view="holidays" aria-pressed="false">2027 공휴일</button>
+  </nav>
+
+  <div class="toolbar">
+    <div class="control-wrap">
+      <span class="control-label">가칭 찾기</span>
+      <input type="search" id="searchAlias" placeholder="이름 검색 (예: 랄랄, 카니)" autocomplete="off">
+    </div>
+    <button class="clear-btn" id="clearSearch" type="button" hidden>초기화</button>
+  </div>
+
+  <div id="mySummaryArea"></div>
+  <section id="dayDetail" class="day-detail" aria-live="polite"></section>
+  <main id="content"></main>
+
+  <p class="footer-meta">
+    원본 기준 최종 업데이트 2026년 12월 23일 (한국시간) · 앱 반영 2026년 12월 31일<br>
+    날짜를 누르면 해당 일의 담당·맞교대·꿀잠시간을 볼 수 있어요.
+  </p>
+</div>
+
+<script>
+const days = ['일','월','화','수','목','금','토'];
+const dayColors = ['weekend','weekday','weekday','weekday','weekday','friday','weekend'];
+const content = document.getElementById('content');
+const dayDetail = document.getElementById('dayDetail');
+const mySummaryArea = document.getElementById('mySummaryArea');
+const searchInput = document.getElementById('searchAlias');
+const clearBtn = document.getElementById('clearSearch');
+
+let view = sessionStorage.getItem('roster_view') || 'jan';
+let janRole = Number(sessionStorage.getItem('roster_team') || '0');
+let holidayMonth = Number(sessionStorage.getItem('roster_hol_month') || '1');
+let query = sessionStorage.getItem('roster_query') || '';
+let selectedDate = null;
+
+searchInput.value = query;
+clearBtn.hidden = !query;
+
+function table(labels, rows, colors = [], alignRight = []) {
+  return '<div class="scroll"><table><thead><tr>' +
+    labels.map((x, i) => '<th class="' + (colors[i] || '') + (alignRight.includes(i) ? ' num' : '') + '">' + x + '</th>').join('') +
+    '</tr></thead><tbody>' +
+    rows.map(row => {
+      const hit = query && row._rawName && row._rawName.includes(query);
+      const cells = Array.isArray(row) ? row : row.cells;
+      return '<tr' + (hit ? ' class="row-hit"' : '') + '>' +
+        cells.map((x, i) => '<td class="' + (colors[i] || '') + (alignRight.includes(i) ? ' num' : '') + '">' + x + '</td>').join('') +
+        '</tr>';
+    }).join('') +
+    '</tbody></table></div>';
+}
+
+// 2027 January: public aliases only, independent weekday / Friday / weekend queues.
+const janTeams = [
+  ["빅보스","필립","치킨까스","완두콩","모남","우사기","째째","랄랄","인간변기","뽀삐","창외","은요미","초신성","도련님","생선까스","바큰","준희맘","겨울나무","서준빠","와포"],
+  ["철강","필교","카니","서감","퇴근요정","아중","신","치즈까스","고메","GTA","블랙스완","여름삼촌","패션러너","공주","돈까스","앞길","백설기","통벽"]
+];
+const dayRestrictions = [{}, {"치즈까스":[5,6]}];
+const isAllowed = (name, team, w) => !dayRestrictions[team][name] || dayRestrictions[team][name].includes(w);
+const janOrder = (r, g) => {
+  const list = g === 1 ? [...janTeams[r]].reverse() : [...janTeams[r]];
+  return list.filter(n => g === 0 ? [1,2,3,4].some(w => isAllowed(n,r,w)) : g === 1 ? isAllowed(n,r,5) : [0,1,2,3,4,5,6].some(w => isAllowed(n,r,w)));
+};
+const firstTurnDates = [{"빅보스":{"0":"2027-01-21","1":"2027-01-08","2":"2027-01-16"}}, {}];
+const trainingAbsences = [{}, {"통벽":["2027-01-03","2027-01-17"]}];
+function isAbsent(name, team, date) {
+  const period = trainingAbsences[team][name];
+  return !!period && date >= period[0] && date <= period[1];
+}
+const absenceAdjustedDays = new Set();
+const janRemaining = janTeams.map((_, r) => [0,1,2].map(g => janOrder(r, g).filter(n => !firstTurnDates[r][n]?.[g])));
+function nextAlias(team, g, w, date) {
+  const q = janRemaining[team][g];
+  const intro = Object.keys(firstTurnDates[team]).find(n => firstTurnDates[team][n][g] === date && isAllowed(n, team, w));
+  if (intro) {
+    if (!q.includes(intro)) q.push(intro);
+    return intro;
+  }
+  for (let attempt = 0; attempt < q.length; attempt++) {
+    const i = q.findIndex(n => isAllowed(n, team, w));
+    if (i === -1) return '미정';
+    const n = q.splice(i, 1)[0];
+    q.push(n);
+    if (isAbsent(n, team, date)) {
+      absenceAdjustedDays.add(date);
+      continue;
+    }
+    return n;
+  }
+  return '미정';
+}
+const baseJanRows = Array.from({length: 31}, (_, i) => {
+  const d = i + 1, w = new Date(2027, 0, d).getDay(), holiday = d === 1, g = holiday || w === 0 || w === 6 ? 2 : w === 5 ? 1 : 0;
+  return {d, w, g, holiday, people: janTeams.map((_, r) => nextAlias(r, g, w, '2027-01-' + String(d).padStart(2, '0')))};
+});
+const moonSwaps = {3:"퇴근요정",6:"앞길",7:"고메",10:"카니",11:"공주",14:"서감",25:"퇴근요정",27:"카니"};
+const moonSwapDates = {3:"1/10",6:"1/27",7:"1/14",10:"1/3",11:"1/25",14:"1/7",25:"1/11",27:"1/6"};
+const sunSwapDates = {10:"12/27 이력 · 1/23 맞교대",23:"1/10 맞교대",28:"11/24 교대 반영"};
+const janRows = baseJanRows.map(x => ({...x, people: [x.d === 10 ? "랄랄" : x.d === 23 ? "와포" : x.d === 28 ? "바큰" : x.people[0], moonSwaps[x.d] || x.people[1]]}));
+const publishedOrder = (r, g) => [...new Set([...baseJanRows.filter(x => x.g === g).map(x => x.people[r]), ...janRemaining[r][g]])];
+function ruleAlias(name, team) {
+  return dayRestrictions[team][name] ? '<span class="rule-duty">' + name + '</span>' : name;
+}
+
+const rosterChanges = {newcomers: [{"빅보스":"2027-01-08"}, {}], departures: [{}, {}]};
+const scheduleRecords = janRows.map(x => ({...x, date: '2027-01-' + String(x.d).padStart(2, '0')}));
+function dutyStatus(name, team, group, date, records = scheduleRecords, changes = rosterChanges) {
+  if (changes.departures[team][name] === date) return 'last-duty';
+  const start = changes.newcomers[team][name];
+  if (start && date >= start && !records.some(x => x.g === group && x.people[team] === name && x.date >= start && x.date < date)) return 'new-duty';
+  return dayRestrictions[team][name] ? 'rule-duty' : 'normal-duty';
+}
+const janGroups = ['월~목', '금요일', '토~일·공휴일'];
+
+const holidays2027 = {
+  "1-1":"신정","2-6":"설 연휴","2-7":"설날","2-8":"설 연휴","2-9":"설날 대체공휴일",
+  "3-1":"삼일절","5-1":"노동절","5-3":"노동절 대체공휴일","5-5":"어린이날","5-13":"부처님오신날",
+  "6-6":"현충일","7-17":"제헌절","7-19":"제헌절 대체공휴일","8-15":"광복절","8-16":"광복절 대체공휴일",
+  "9-14":"추석 연휴","9-15":"추석","9-16":"추석 연휴","10-3":"개천절","10-4":"개천절 대체공휴일",
+  "10-9":"한글날","10-11":"한글날 대체공휴일","12-25":"성탄절","12-27":"성탄절 대체공휴일"
+};
+
+const vacationRecords = [
+  {"name":"뽀삐","start":"2027-01-01","end":"2027-01-04","team":0},
+  {"name":"뽀삐","start":"2027-01-30","end":"2027-01-31","team":0},
+  {"name":"준희맘","start":"2027-01-15","end":"2027-01-17","team":0},
+  {"name":"와포","start":"2027-01-30","end":"2027-01-31","team":0},
+  {"name":"패션러너","start":"2027-01-18","end":"2027-01-18","team":1},
+  {"name":"완두콩","start":"2027-01-09","end":"2027-01-10","team":0},
+  {"name":"우사기","start":"2027-01-16","end":"2027-01-16","team":0},
+  {"name":"우사기","start":"2027-01-23","end":"2027-01-23","team":0},
+  {"name":"도련님","start":"2027-01-02","end":"2027-01-04","team":0},
+  {"name":"째째","start":"2027-01-01","end":"2027-01-03","team":0},
+  {"name":"째째","start":"2027-01-30","end":"2027-01-31","team":0},
+  {"name":"은요미","start":"2027-01-08","end":"2027-01-10","team":0},
+  {"name":"블랙스완","start":"2027-01-04","end":"2027-01-06","team":1},
+  {"name":"인간변기","start":"2027-01-01","end":"2027-01-03","team":0},
+  {"name":"아중","start":"2027-01-06","end":"2027-01-10","team":1},
+  {"name":"앞길","start":"2027-01-01","end":"2027-01-01","team":1},
+  {"name":"카니","start":"2027-01-04","end":"2027-01-08","team":1},
+  {"name":"카니","start":"2027-01-23","end":"2027-01-23","team":1},
+  {"name":"신","start":"2027-01-01","end":"2027-01-03","team":1},
+  {"name":"서감","start":"2027-01-07","end":"2027-01-08","team":1},
+  {"name":"서준빠","start":"2027-01-01","end":"2027-01-02","team":0},
+  {"name":"퇴근요정","start":"2027-01-23","end":"2027-01-24","team":1},
+  {"name":"철강","start":"2027-01-06","end":"2027-01-06","team":1},
+  {"name":"주임","start":"2027-01-16","end":"2027-01-17","team":null},
+  {"name":"인부","start":"2027-01-16","end":"2027-01-20","team":null},
+  {"name":"급식","start":"2027-01-15","end":"2027-01-17","team":null},
+  {"name":"급식","start":"2027-01-22","end":"2027-01-22","team":null},
+  {"name":"진라면","start":"2027-01-07","end":"2027-01-08","team":null},
+  {"name":"빠삐용","start":"2027-01-07","end":"2027-01-11","team":null},
+  {"name":"레이","start":"2027-01-10","end":"2027-01-11","team":null}
+];
+const restOffset = [1,1,1,1,1,4,2];
+const holidayRestOffset = [2,8,7,6,5,4,3];
+const combatRestMondays = new Set([]);
+function restDateKey(date) {
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+}
+function dutyRestOffset(record, target) {
+  const weekday = target.getDay();
+  if ([5,6,0].includes(weekday)) {
+    const monday = new Date(target);
+    monday.setDate(monday.getDate() + ((8 - weekday) % 7));
+    if (combatRestMondays.has(restDateKey(monday))) return ((8 - weekday) % 7) + 2;
+  }
+  return (record.holiday || (target.getFullYear() === 2027 && holidays2027[(target.getMonth() + 1) + '-' + target.getDate()]) ? holidayRestOffset : restOffset)[weekday];
+}
+function calcRestDateStr(record) {
+  const [y, m, d] = record.date.split('-').map(Number);
+  const target = new Date(y, m - 1, d);
+  target.setDate(target.getDate() + dutyRestOffset(record, target));
+  return (target.getMonth() + 1) + '/' + target.getDate() + ' (' + days[target.getDay()] + ')';
+}
+function restLabel(name) {
+  const chars = Array.from(name);
+  return chars.length === 4 ? chars.slice(0, 2).join('') + '<br>' + chars.slice(2).join('') : name;
+}
+function isHit(name) {
+  return query && name.toLowerCase().includes(query.toLowerCase());
+}
+
+function renderMySummary() {
+  if (!query) {
+    mySummaryArea.innerHTML = '';
+    return;
+  }
+  const q = query.trim();
+  const matchedDuties = janRows.filter(x => x.people.some(p => p.includes(q)));
+  const matchedVacs = vacationRecords.filter(v => v.name.includes(q));
+  if (!matchedDuties.length && !matchedVacs.length) {
+    mySummaryArea.innerHTML = '<div class="card" style="padding:12px 14px"><p style="margin:0">"<strong>' + q + '</strong>" 검색 결과가 없어요.</p></div>';
+    return;
+  }
+  const dutyText = matchedDuties.length
+    ? matchedDuties.map(x => '1/' + x.d + '(' + days[x.w] + ')').join(', ')
+    : '없음';
+  const vacText = matchedVacs.length
+    ? matchedVacs.map(v => v.start === v.end ? v.start.slice(5).replace('-', '/') : v.start.slice(5).replace('-', '/') + '~' + v.end.slice(5).replace('-', '/')).join(', ')
+    : '없음';
+  mySummaryArea.innerHTML =
+    '<div class="card" style="padding:12px 14px">' +
+      '<div class="my-summary" style="margin-top:0">' +
+        '<span class="stat-chip">🔍 ' + q + '</span>' +
+        '<span class="stat-chip">차례 ' + matchedDuties.length + '회: ' + dutyText + '</span>' +
+        (matchedVacs.length ? '<span class="stat-chip" style="background:var(--leave-bg);color:var(--leave-ink)">🎈 소풍: ' + vacText + '</span>' : '') +
+      '</div>' +
+    '</div>';
+}
+
+function renderDayDetail(d) {
+  if (!d) {
+    dayDetail.classList.remove('open');
+    dayDetail.innerHTML = '';
+    return;
+  }
+  const rec = scheduleRecords.find(x => x.d === d);
+  if (!rec) return;
+  const dateStr = '2027-01-' + String(d).padStart(2, '0');
+  const restStr = calcRestDateStr(rec);
+  const vacs = vacationRecords.filter(v => v.start <= dateStr && dateStr <= v.end);
+  const notes = [];
+  if (rec.holiday) notes.push('공휴일: ' + holidays2027['1-' + d]);
+  if (sunSwapDates[d]) notes.push('☀️ ' + sunSwapDates[d]);
+  if (moonSwapDates[d]) notes.push('🌙 ' + moonSwapDates[d] + ' 맞교대');
+  if (absenceAdjustedDays.has(dateStr)) notes.push('🌙 통벽 열외 · 다음 순번 진행');
+
+  dayDetail.classList.add('open');
+  dayDetail.innerHTML =
+    '<div class="day-detail-head">' +
+      '<strong>1월 ' + d + '일 (' + days[rec.w] + ') · ' + janGroups[rec.g] + '</strong>' +
+      '<button type="button" class="clear-btn" style="min-height:36px;padding:0 10px" id="closeDetail">닫기</button>' +
+    '</div>' +
+    '<div class="detail-grid">' +
+      '<div class="detail-box"><span class="lbl">☀️ 햇살팀</span><span class="val">' + rec.people[0] + '</span></div>' +
+      '<div class="detail-box"><span class="lbl">🌙 달빛팀</span><span class="val">' + rec.people[1] + '</span></div>' +
+      '<div class="detail-box"><span class="lbl">🛌 꿀잠시간</span><span class="val">' + restStr + '</span></div>' +
+      (vacs.length ? '<div class="detail-box"><span class="lbl">🎈 소풍날</span><span class="val">' + vacs.map(v => v.name).join(', ') + '</span></div>' : '') +
+    '</div>' +
+    (notes.length ? '<div class="pill-row">' + notes.map(n => '<span class="pill" style="background:var(--swap-bg);color:var(--swap-ink)">' + n + '</span>').join('') + '</div>' : '');
+
+  document.getElementById('closeDetail').onclick = () => {
+    selectedDate = null;
+    renderDayDetail(null);
+    document.querySelectorAll('.day.selected').forEach(el => el.classList.remove('selected'));
+  };
+}
+
+function janTeamSelect() {
+  return '<div class="toolbar" style="margin-top:4px"><div class="control-wrap" style="max-width:220px"><span class="control-label">팀</span><div class="select-box"><select id="janRole"><option value="0">☀️ 햇살팀</option><option value="1">🌙 달빛팀</option></select></div></div></div>';
+}
+function bindJanTeam() {
+  const s = document.getElementById('janRole');
+  if (!s) return;
+  s.value = String(janRole);
+  s.onchange = () => {
+    janRole = +s.value;
+    sessionStorage.setItem('roster_team', String(janRole));
+    showCurrent();
+  };
+}
+
+function showHolidays() {
+  const m = holidayMonth, first = new Date(2027, m - 1, 1).getDay(), last = new Date(2027, m, 0).getDate();
+  const monthOptions = Array.from({length: 12}, (_, i) => '<option value="' + (i + 1) + '">' + (i + 1) + '월</option>').join('');
+  const cells = Array.from({length: last}, (_, i) => {
+    const d = i + 1, w = new Date(2027, m - 1, d).getDay(), name = holidays2027[m + '-' + d];
+    return '<div class="day ' + (name ? 'holiday' : dayColors[w]) + '" style="cursor:default;min-height:66px"><span class="dnum">' + d + '</span>' + (name ? '<span class="holiday-name">' + name + '</span>' : '') + '</div>';
+  }).join('');
+  const list = Object.entries(holidays2027).map(([key, name]) => {
+    const [month, day] = key.split('-');
+    return [month + '/' + day + ' (' + days[new Date(2027, +month - 1, +day).getDay()] + ')', name];
+  });
+  content.innerHTML =
+    '<div class="card">' +
+      '<h2>2027년 공휴일 달력</h2>' +
+      '<p>공휴일·대체공휴일은 빨간색으로 표시하며 토~일과 같은 순방향으로 운영합니다.</p>' +
+      '<div class="toolbar"><div class="control-wrap" style="max-width:180px"><span class="control-label">월</span><div class="select-box"><select id="holidayMonth">' + monthOptions + '</select></div></div></div>' +
+      '<div class="scroll"><div class="calendar">' +
+        days.map((d, w) => '<div class="dow ' + dayColors[w] + '">' + d + '</div>').join('') +
+        '<div class="day empty"></div>'.repeat(first) +
+        cells +
+      '</div></div>' +
+      '<p style="margin-top:10px">2~12월 차례는 월별 확정 후 게시합니다.</p>' +
+    '</div>' +
+    '<div class="card">' +
+      '<h3>연간 공휴일 24일</h3>' +
+      table(['날짜', '공휴일'], list) +
+      '<p style="margin-top:10px"><a class="source-link" href="https://astro.kasi.re.kr/life/post/calendarData?year=2027">출처: 한국천문연구원 2027년 달력자료</a> (임시공휴일 지정 시 변동 가능)</p>' +
+    '</div>';
+  const select = document.getElementById('holidayMonth');
+  select.value = String(m);
+  select.onchange = () => {
+    holidayMonth = +select.value;
+    sessionStorage.setItem('roster_hol_month', String(holidayMonth));
+    showHolidays();
+  };
+}
+
+function showRestCalendar() {
+  const restByDate = {};
+  scheduleRecords.forEach(record => {
+    const [y, m, d] = record.date.split('-').map(Number);
+    const target = new Date(y, m - 1, d);
+    const offset = dutyRestOffset(record, target);
+    target.setDate(target.getDate() + offset);
+    const key = restDateKey(target);
+    record.people.forEach((name, team) => {
+      if (name === '미정') return;
+      (restByDate[key] ??= []).push({name, team, source: m + '/' + d});
+    });
+  });
+  const first = new Date(2027, 0, 1).getDay();
+  const monthEnd = new Date(2027, 1, 0);
+  const spill = Object.keys(restByDate).filter(k => k.startsWith('2027-02-')).sort().at(-1);
+  const end = spill ? new Date(2027, 1, +spill.slice(-2)) : monthEnd;
+  const count = Math.round((Date.UTC(end.getFullYear(), end.getMonth(), end.getDate()) - Date.UTC(2027, 0, 1)) / 86400000) + 1;
+  const cells = Array.from({length: count}, (_, i) => {
+    const date = new Date(2027, 0, i + 1);
+    const key = restDateKey(date), m = date.getMonth() + 1, d = date.getDate();
+    const holiday = holidays2027[m + '-' + d];
+    const rest = restByDate[key] || [];
+    const vacations = vacationRecords.filter(v => v.start <= key && key <= v.end);
+    const matched = query && (rest.some(v => isHit(v.name)) || vacations.some(v => isHit(v.name)));
+    const entry = (v, source) =>
+      '<div class="rest-entry">' +
+        '<span aria-hidden="true">' + (v.team === 0 ? '☀️' : v.team === 1 ? '🌙' : '🎈') + '</span>' +
+        '<span class="rest-name' + (isHit(v.name) ? ' hit' : '') + '">' + restLabel(v.name) + '</span>' +
+        (source ? '<small>(' + source + ')</small>' : '') +
+      '</div>';
+    return '<div class="rest-cell ' + (holiday ? 'holiday' : dayColors[date.getDay()]) + (m !== 1 ? ' other-month' : '') + (query ? (matched ? ' matched' : ' dimmed') : '') + '">' +
+      '<b class="date-number">' + (m !== 1 ? m + '/' : '') + d + (holiday ? ' ' + holiday : '') + '</b>' +
+      '<div class="rest-lane"><span class="lane-title">🛌 꿀잠</span>' + (rest.length ? rest.map(v => entry(v, v.source)).join('') : '<span class="rest-empty">—</span>') + '</div>' +
+      '<div class="leave-lane"><span class="lane-title">🎈 소풍</span>' + (vacations.length ? vacations.map(v => entry(v, '')).join('') : '<span class="rest-empty">—</span>') + '</div>' +
+    '</div>';
+  }).join('');
+
+  content.innerHTML =
+    '<details class="notice">' +
+      '<summary><span>💌 포근쉼터 알림장 · 꿀잠 약속</span><span class="hint">눌러서 보기</span></summary>' +
+      '<div class="notice-body">' +
+        '<div class="pill-row">' +
+          '<span class="pill">🌷 월~목 차례 → 다음 날 꿀잠</span>' +
+          '<span class="pill">🌼 토·일 차례 → 다음 월요일</span>' +
+          '<span class="pill">🍓 금·공휴일 차례 → 다음 주 화요일</span>' +
+          '<span class="pill">🔋 월요일 충전데이 → 앞선 금·토·일 모두 수요일</span>' +
+        '</div>' +
+        '<p style="margin-top:8px">☀️ 햇살팀 · 🌙 달빛팀 · 🎈 소풍만 등록된 친구들. 괄호 날짜는 차례를 맡았던 날이에요.</p>' +
+        '<p>1월 마지막 차례 친구들의 2월 꿀잠시간도 함께 표시했습니다.</p>' +
+      '</div>' +
+    '</details>' +
+    '<div class="card">' +
+      '<h2>☁️ 포근쉼터 · 2027년 1월</h2>' +
+      '<p>차례를 마친 친구들의 꿀잠시간과 소풍날을 한눈에 봐요.</p>' +
+      '<div class="scroll" style="margin-top:10px"><div class="rest-calendar">' +
+        days.map((d, w) => '<div class="dow ' + dayColors[w] + '">' + d + '</div>').join('') +
+        '<div></div>'.repeat(first) +
+        cells +
+        '<div></div>'.repeat((7 - (first + count) % 7) % 7) +
+      '</div></div>' +
+    '</div>';
+}
+
+function showCurrent() {
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  renderMySummary();
+  if (view !== 'jan') renderDayDetail(null);
+
+  if (view === 'rest') { showRestCalendar(); return; }
+  if (view === 'holidays') { showHolidays(); return; }
+
+  if (view === 'jan') {
+    const dayCells = janRows.map(x => {
+      const dateStr = '2027-01-' + String(x.d).padStart(2, '0');
+      const hasSwap = !!(sunSwapDates[x.d] || moonSwapDates[x.d] || absenceAdjustedDays.has(dateStr));
+      const matched = query && x.people.some(n => isHit(n));
+      const peopleHtml = x.people.map((n, r) => {
+        const chars = Array.from(n);
+        const label = chars.length === 4 ? chars.slice(0, 2).join('') + '<br>' + chars.slice(2).join('') : n;
+        const st = dutyStatus(n, r, x.g, dateStr);
+        return '<span class="person"><i aria-hidden="true">' + (r === 0 ? '☀️' : '🌙') + '</i><span class="person-name ' + st + (isHit(n) ? ' hit' : '') + '">' + label + '</span></span>';
+      }).join('');
+      return '<button type="button" data-day="' + x.d + '" class="day ' +
+        (x.holiday ? 'holiday' : dayColors[x.w]) +
+        (hasSwap ? ' swap-day' : '') +
+        (selectedDate === x.d ? ' selected' : '') +
+        (query ? (matched ? ' matched' : ' dimmed') : '') + '">' +
+        '<span class="dnum">' + x.d + (x.holiday ? ' 신정' : '') + '</span>' +
+        peopleHtml +
+        (sunSwapDates[x.d] ? '<span class="swap-tag">☀️ ' + sunSwapDates[x.d] + '</span>' : '') +
+        (moonSwapDates[x.d] ? '<span class="swap-tag">🌙 ' + moonSwapDates[x.d] + ' 맞교대</span>' : '') +
+        (absenceAdjustedDays.has(dateStr) ? '<span class="swap-tag">🌙 통벽 열외</span>' : '') +
+      '</button>';
+    }).join('');
+
+    content.innerHTML =
+      '<div class="card">' +
+        '<h2>2027년 1월 차례표</h2>' +
+        '<p>☀️ 햇살팀 · 🌙 달빛팀 | 월~목 순방향 · 금요일 역방향 · 토~일·공휴일 순방향</p>' +
+        '<div class="scroll" style="margin-top:10px"><div class="calendar">' +
+          days.map((d, w) => '<div class="dow ' + dayColors[w] + '">' + d + '</div>').join('') +
+          '<div class="day weekend prior-swap swap-day" style="cursor:default">' +
+            '<span class="dnum">12/27 (일)</span>' +
+            '<span class="person"><i aria-hidden="true">☀️</i><span class="person-name normal-duty">우사기</span></span>' +
+            '<span class="swap-tag">↔ 1/10 맞교대</span>' +
+          '</div>' +
+          '<div class="day empty"></div>'.repeat(janRows[0].w - 1) +
+          dayCells +
+        '</div></div>' +
+      '</div>' +
+      '<details class="notice">' +
+        '<summary><span>📢 공지사항 · 인원 변동 · 차례 교대</span><span class="hint">눌러서 보기</span></summary>' +
+        '<div class="notice-body">' +
+          '<ul>' +
+            '<li><strong class="new-duty">보라색</strong> : 신규 투입 인원은 각 유형별 첫 차례에만 표시 (빅보스: 1/8 금, 1/16 토, 1/21 목)</li>' +
+            '<li><strong class="last-duty">빨간색</strong> : 제외 예정 인원의 마지막 차례</li>' +
+            '<li><strong class="rule-duty">노란색</strong> : 별도 규칙 — <strong>치즈까스</strong>는 금·토요일에만 차례 배정</li>' +
+          '</ul>' +
+          '<h4>차례 교대 내역</h4>' +
+          '<p>☀️ 12/27(일) 와포 ↔ 1/10(일) 우사기 맞교대 이력 반영</p>' +
+          '<p>☀️ 1/10(일) 와포 ↔ 1/23(토) 랄랄 맞교대 (1/10 랄랄, 1/23 와포)</p>' +
+          '<p>🌙 1/3(일) 카니 ↔ 1/10(일) 퇴근요정 맞교대</p>' +
+          '<p>🌙 1/6(수) 카니 ↔ 1/27(수) 앞길 맞교대</p>' +
+          '<p>🌙 1/7(목) 서감 ↔ 1/14(목) 고메 맞교대</p>' +
+          '<p>🌙 1/11(월) 퇴근요정 ↔ 1/25(월) 공주 맞교대</p>' +
+          '<p>☀️ 1/28(목) 은요미 → 바큰 (11/24 교대 건 반영)</p>' +
+          '<p>🌙 통벽: 1/3~17 배움여행 열외 (다음 순번으로 진행)</p>' +
+          '<h4>향후 예정 사항</h4>' +
+          '<p>⛄ 눈꽃놀이터: 관련 일정에 따라 차례표 변경 예정 (추후 공지)</p>' +
+        '</div>' +
+      '</details>';
+
+    content.querySelectorAll('button.day[data-day]').forEach(btn => {
+      btn.onclick = () => {
+        const d = +btn.dataset.day;
+        selectedDate = selectedDate === d ? null : d;
+        document.querySelectorAll('button.day[data-day]').forEach(el => {
+          el.classList.toggle('selected', +el.dataset.day === selectedDate);
+        });
+        renderDayDetail(selectedDate);
+        if (selectedDate) dayDetail.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+      };
+    });
+    renderDayDetail(selectedDate);
+    return;
+  }
+
+  if (view === 'janOrder') {
+    const list = janTeams[janRole];
+    const forward = publishedOrder(janRole, 0);
+    const rev = publishedOrder(janRole, 1);
+    const weekend = publishedOrder(janRole, 2);
+    content.innerHTML =
+      '<div class="card">' +
+        '<h2>2027년 팀별 차례</h2>' +
+        '<p>2026년 맡은 횟수가 적은 순으로 순방향 배치하며, 공휴일 제외 금요일은 역순 운영합니다.</p>' +
+        janTeamSelect() +
+        table(
+          ['순번', '월~목', '금요일', '토~일·공휴일'],
+          list.map((n, i) => ({
+            _rawName: [forward[i], rev[i], weekend[i]].filter(Boolean).join(' '),
+            cells: [i + 1, ruleAlias(forward[i] || '—', janRole), ruleAlias(rev[i] || '—', janRole), ruleAlias(weekend[i] || '—', janRole)]
+          })),
+          ['', 'weekday', 'friday', 'weekend']
+        ) +
+      '</div>';
+    bindJanTeam();
+    return;
+  }
+
+  const list = janTeams[janRole];
+  const stats = list.map((n, i) => {
+    const mine = janRows.filter(x => x.people[janRole] === n);
+    return {
+      _rawName: n,
+      cells: [i + 1, ruleAlias(n, janRole), mine.length, ...janGroups.map((_, g) => mine.filter(x => x.g === g).length)]
+    };
+  });
+  const next = janGroups.map((label, g) => {
+    const rows = janRows.filter(x => x.g === g);
+    const last = rows.at(-1);
+    const queue = janRemaining[janRole][g];
+    return [label, rows.length, last ? '1/' + last.d : '—', ruleAlias(last?.people[janRole] || '—', janRole), ruleAlias(queue.find(n => isAllowed(n, janRole, [1,5,6][g])) || '—', janRole)];
+  });
+  content.innerHTML =
+    '<div class="card">' +
+      '<h2>2027년 1월 한눈에 보기</h2>' +
+      janTeamSelect() +
+      '<p>예정 차례 31건 · 확정 순번 기준으로 표시합니다.</p>' +
+      table(['구분', '1월 횟수', '최근 차례', '마지막 친구', '다음 차례'], next, [], [1]) +
+    '</div>' +
+    '<div class="card">' +
+      '<h3>개인별 예정 횟수</h3>' +
+      table(['순번', '가칭', '합계', '월~목', '금요일', '토~일·공휴일'], stats, ['', '', '', 'weekday', 'friday', 'weekend'], [2,3,4,5]) +
+    '</div>';
+  bindJanTeam();
+}
+
+document.querySelectorAll('[data-view]').forEach(b => {
+  b.onclick = () => {
+    view = b.dataset.view;
+    sessionStorage.setItem('roster_view', view);
+    showCurrent();
+  };
+});
+
+searchInput.addEventListener('input', () => {
+  query = searchInput.value.trim();
+  sessionStorage.setItem('roster_query', query);
+  clearBtn.hidden = !query;
+  showCurrent();
+});
+clearBtn.onclick = () => {
+  query = '';
+  searchInput.value = '';
+  sessionStorage.removeItem('roster_query');
+  clearBtn.hidden = true;
+  showCurrent();
+};
+
+showCurrent();
+// PWA service worker (only when served over http/https)
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+</script>
+</body>
+</html>
