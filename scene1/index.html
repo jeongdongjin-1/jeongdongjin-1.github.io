@@ -748,6 +748,11 @@ tr.row-hit td {
   line-height: 1.5;
 }
 .sheet-tip strong { color: var(--text); }
+
+.site-meta { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 16px; margin:0 0 12px; padding:10px 12px; background:var(--fill); border:1px solid var(--line); border-radius:12px; font-size:12px; color:var(--quiet); }
+.site-update { display:flex; flex-direction:column; gap:3px; }
+.site-update time { color:var(--text); font-weight:650; font-variant-numeric:tabular-nums; }
+.site-views img:not([hidden]) { display:block; max-width:100%; }
 </style>
 </head>
 <body>
@@ -759,6 +764,11 @@ tr.row-hit td {
     </div>
     <button type="button" class="share-btn" id="openInstallSheet">📲 앱 설치 · 공유</button>
   </header>
+
+  <div class="site-meta" aria-label="홈페이지 업데이트 및 조회수">
+    <div class="site-update"><span>🕒 최종 업데이트 (한국시간)</span><time id="lastUpdated">확인 중…</time></div>
+    <div class="site-views"><span id="viewsStatus">오늘 조회수 · 확인 중…</span><img id="todayViews" alt="오늘 조회수" height="22" referrerpolicy="no-referrer" hidden></div>
+  </div>
 
   <div class="sheet-backdrop" id="installSheet" role="dialog" aria-modal="true" aria-labelledby="installSheetTitle">
     <div class="sheet">
@@ -797,7 +807,6 @@ tr.row-hit td {
   <main id="content"></main>
 
   <p class="footer-meta">
-    원본 기준 최종 업데이트 2026년 12월 23일 (한국시간) · 앱 반영 2026년 12월 31일<br>
     날짜를 누르면 해당 일의 담당·맞교대·꿀잠시간을 볼 수 있어요.
   </p>
 </div>
@@ -1385,6 +1394,31 @@ showCurrent();
       copyBtn.textContent = shareUrl;
     }
   };
+})();
+
+// GitHub의 최종 수정 시간 및 한국시간 기준 일별 조회수.
+(function () {
+  const stamp = document.getElementById('lastUpdated');
+  const badge = document.getElementById('todayViews');
+  const status = document.getElementById('viewsStatus');
+  const format = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'medium', hour12: false });
+  fetch('https://api.github.com/repos/jeongdongjin-1/jeongdongjin-1.github.io/commits?path=scene1%2Findex.html&sha=main&per_page=1', { cache: 'no-store' })
+    .then(r => { if (!r.ok) throw new Error('update lookup'); return r.json(); })
+    .then(([latest]) => {
+      const value = latest?.commit?.committer?.date;
+      if (!value || Number.isNaN(Date.parse(value))) throw new Error('missing date');
+      stamp.dateTime = value;
+      stamp.textContent = format.format(new Date(value));
+    }).catch(() => { stamp.textContent = '확인 불가 · 인터넷 연결 확인'; });
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  const day = [values.year, values.month, values.day].join('-');
+  const url = new URL('https://hits.sh/jeongdongjin-1.github.io/scene1/daily/' + day + '.svg');
+  url.searchParams.set('label', '오늘 조회수');
+  url.searchParams.set('color', '007c70');
+  badge.addEventListener('load', () => { badge.hidden = false; status.hidden = true; }, { once: true });
+  badge.addEventListener('error', () => { badge.hidden = true; status.textContent = '오늘 조회수 · 집계 확인 불가'; }, { once: true });
+  badge.src = url.href;
 })();
 
 // PWA service worker (only when served over http/https)
