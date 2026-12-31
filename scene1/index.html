@@ -752,7 +752,11 @@ tr.row-hit td {
 .site-meta { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 16px; margin:0 0 12px; padding:10px 12px; background:var(--fill); border:1px solid var(--line); border-radius:12px; font-size:12px; color:var(--quiet); }
 .site-update { display:flex; flex-direction:column; gap:3px; }
 .site-update time { color:var(--text); font-weight:650; font-variant-numeric:tabular-nums; }
-.site-views img:not([hidden]) { display:block; max-width:100%; }
+.site-views { display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:10px; background:var(--card); border:1px solid var(--line); }
+.site-views strong { color:var(--text); font-size:14px; white-space:nowrap; }
+.site-views img:not([hidden]) { display:block; height:32px; width:auto; max-width:100%; }
+.site-views [hidden] { display:none !important; }
+@media (max-width:480px) { .site-views { width:100%; justify-content:space-between; } }
 </style>
 </head>
 <body>
@@ -767,7 +771,7 @@ tr.row-hit td {
 
   <div class="site-meta" aria-label="홈페이지 업데이트 및 조회수">
     <div class="site-update"><span>🕒 최종 업데이트 (한국시간)</span><time id="lastUpdated">확인 중…</time></div>
-    <div class="site-views"><span id="viewsStatus">오늘 조회수 · 확인 중…</span><img id="todayViews" alt="오늘 조회수" height="22" referrerpolicy="no-referrer" hidden></div>
+    <div class="site-views"><strong>👀 오늘 조회수</strong><span id="viewsStatus" role="status">집계 중…</span><img id="todayViews" alt="오늘 조회수 집계 결과" height="32" referrerpolicy="no-referrer" hidden></div>
   </div>
 
   <div class="sheet-backdrop" id="installSheet" role="dialog" aria-modal="true" aria-labelledby="installSheetTitle">
@@ -1414,10 +1418,11 @@ showCurrent();
   const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
   const day = [values.year, values.month, values.day].join('-');
   const url = new URL('https://hits.sh/jeongdongjin-1.github.io/scene1/daily/' + day + '.svg');
-  url.searchParams.set('label', '오늘 조회수');
+  url.searchParams.set('label', 'views');
+  url.searchParams.set('style', 'flat-square');
   url.searchParams.set('color', '007c70');
   badge.addEventListener('load', () => { badge.hidden = false; status.hidden = true; }, { once: true });
-  badge.addEventListener('error', () => { badge.hidden = true; status.textContent = '오늘 조회수 · 집계 확인 불가'; }, { once: true });
+  badge.addEventListener('error', () => { badge.hidden = true; status.textContent = '집계 확인 불가'; }, { once: true });
   badge.src = url.href;
 })();
 
